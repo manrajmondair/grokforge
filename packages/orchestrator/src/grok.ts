@@ -63,9 +63,12 @@ export async function callGrokJson(call: GrokJsonCall): Promise<unknown> {
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90_000);
     try {
       const response = await httpFetch(GROK_ENDPOINT, {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
@@ -97,6 +100,8 @@ export async function callGrokJson(call: GrokJsonCall): Promise<unknown> {
       return extractJsonObject(content);
     } catch (error) {
       lastError = error;
+    } finally {
+      clearTimeout(timer);
     }
   }
 

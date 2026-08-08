@@ -8,18 +8,36 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 function errorMessage(err: unknown): string {
-  if (err instanceof Error && err.message) return err.message;
-  if (typeof err === "string" && err) return err;
-  return "The forge stalled on an unknown fault.";
+  const raw =
+    err instanceof Error && err.message
+      ? err.message
+      : typeof err === "string" && err
+        ? err
+        : "";
+  console.error("[forge] run failed:", raw || err);
+
+  if (/429|rate.?limit/i.test(raw)) return "X rate-limited us — give it a minute and run again.";
+  if (/401|403|unauthorized|forbidden/i.test(raw)) return "X declined the request — the API credentials need attention.";
+  if (/abort|timeout|timed out/i.test(raw)) return "Grok took too long to answer. Run it again.";
+  if (/could not parse|no JSON|unterminated/i.test(raw)) return "Grok returned something unusable. Run it again.";
+  if (/fetch X post|parse/i.test(raw) && /post/i.test(raw)) return "Couldn't read that post — check the URL points at a public X post.";
+  return "The forge stalled mid-run. Run it again.";
 }
 
 function replayResponse(events: ForgeEvent[]): Response {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let open = true;
       try {
         for (const event of events) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+          if (!open) break;
+          try {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+          } catch {
+            open = false;
+            break;
+          }
           // Pace the replay so the console reads like a live run.
           const beat =
             event.status === "start" ? 900 : event.stage === "done" ? 0 : 450;
@@ -93,28 +111,47 @@ export async function POST(request: Request): Promise<Response> {
             status: "start",
             message: `Forging a working prototype of ${spec.name}…`,
           });
-          const prototype = await generatePrototype(spec);
-          result.prototype = prototype;
-          emit({
-            stage: "generate_prototype",
-            status: "complete",
-            message: `Prototype compiled — ${prototype.filename} (${prototype.html.length.toLocaleString()} bytes).`,
-            data: prototype,
-          });
+          try {
+            const prototype = await generatePrototype(spec);
+            result.prototype = prototype;
+            emit({
+              stage: "generate_prototype",
+              status: "complete",
+              message: `Prototype compiled — ${prototype.filename} (${prototype.html.length.toLocaleString()} bytes).`,
+              data: prototype,
+            });
+          } catch (err) {
+            // The analysis still stands; report the miss and keep going.
+            console.error("[forge] prototype generation failed:", err);
+            emit({
+              stage: "generate_prototype",
+              status: "complete",
+              message: "Prototype generation failed this run — the verdict and spec stand. Run it again for another attempt.",
+            });
+          }
 
           emit({
             stage: "draft_reply",
             status: "start",
             message: "Drafting the reply to the original post…",
           });
-          const reply = await draftReply(result.post, spec, result.validation);
-          result.reply = reply;
-          emit({
-            stage: "draft_reply",
-            status: "complete",
-            message: `Reply drafted — ${reply.text.length} characters.`,
-            data: reply,
-          });
+          try {
+            const reply = await draftReply(result.post, spec, result.validation);
+            result.reply = reply;
+            emit({
+              stage: "draft_reply",
+              status: "complete",
+              message: `Reply drafted — ${reply.text.length} characters.`,
+              data: reply,
+            });
+          } catch (err) {
+            console.error("[forge] reply drafting failed:", err);
+            emit({
+              stage: "draft_reply",
+              status: "complete",
+              message: "Reply drafting failed this run — copy the verdict instead.",
+            });
+          }
         }
 
         emit({
@@ -123,7 +160,9 @@ export async function POST(request: Request): Promise<Response> {
           message:
             result.validation.verdict === "skip"
               ? "Run complete — idea rejected before build."
-              : "Run complete — prototype and reply are ready.",
+              : result.prototype
+                ? "Run complete — prototype and reply are ready."
+                : "Run complete — analysis ready; prototype generation missed this time.",
           data: result,
         });
       } catch (err) {

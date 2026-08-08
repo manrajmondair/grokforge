@@ -273,6 +273,7 @@ export function useForgeRun() {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
+        let sawTerminal = false;
 
         for (;;) {
           const { done, value } = await reader.read();
@@ -289,15 +290,25 @@ export function useForgeRun() {
             if (!line) continue;
             const payload = line.slice(6);
             try {
-              dispatch({
-                type: "event",
-                event: JSON.parse(payload) as ForgeEvent,
-                key: nextKey(),
-              });
+              const event = JSON.parse(payload) as ForgeEvent;
+              if (event.stage === "done" || event.stage === "error") {
+                sawTerminal = true;
+              }
+              dispatch({ type: "event", event, key: nextKey() });
             } catch {
               // A malformed frame should never abort a live run.
             }
           }
+        }
+
+        // A stream that closes without done/error means the connection or the
+        // server died mid-run — surface it instead of spinning forever.
+        if (!sawTerminal && !controller.signal.aborted) {
+          dispatch({
+            type: "fail",
+            message: "The forge lost its connection before finishing. Run it again.",
+            key: nextKey(),
+          });
         }
       } catch (err) {
         if (controller.signal.aborted) return;

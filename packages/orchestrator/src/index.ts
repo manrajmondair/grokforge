@@ -259,13 +259,9 @@ export async function runForge(
       reply: null,
     };
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    emit({
-      stage: "error",
-      status: "complete",
-      message: `Run failed: ${detail}`,
-      data: { error: detail },
-    });
-    throw error instanceof Error ? error : new Error(detail);
+    // The API layer owns the user-facing error event; just rethrow.
+    throw error instanceof Error
+      ? error
+      : new Error(String(error));
   }
 }

@@ -54,7 +54,7 @@ export async function grokChat(
   messages: ChatMessage[],
   options: ChatOptions,
 ): Promise<string> {
-  const { maxTokens, temperature, json = false, timeoutMs = 240_000 } = options;
+  const { maxTokens, temperature, json = false, timeoutMs = 75_000 } = options;
 
   const body: Record<string, unknown> = {
     model: MODEL,
@@ -67,7 +67,7 @@ export async function grokChat(
   const payload = JSON.stringify(body);
   let lastError: Error | null = null;
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await sleep(800 * attempt);
 
     const controller = new AbortController();
@@ -113,7 +113,7 @@ export async function grokChat(
     }
   }
 
-  throw new GrokError(`Grok request failed after 3 attempts: ${lastError?.message ?? "unknown"}`);
+  throw new GrokError(`Grok request failed after 2 attempts: ${lastError?.message ?? "unknown"}`);
 }
 
 /**

@@ -24,9 +24,10 @@ export function ReplyComposer({
     return () => window.clearTimeout(t);
   }, [copied]);
 
-  const remaining = LIMIT - text.length;
+  const glyphs = Array.from(text).length;
+  const remaining = LIMIT - glyphs;
   const over = remaining < 0;
-  const ratio = Math.min(1, text.length / LIMIT);
+  const ratio = Math.min(1, glyphs / LIMIT);
   const ringColor = over
     ? "var(--abort)"
     : remaining <= 20

@@ -73,7 +73,31 @@ export function stripExternalRequests(html: string): string {
     (match, _q, dq, sq, bare) => (isExternal(dq ?? sq ?? bare ?? "") ? "" : match),
   );
 
-  return out;
+  return injectRuntimeGuards(out);
+}
+
+/**
+ * Two guards every generated document needs:
+ * - a CSP meta tag so "no network requests" is enforced, not just requested
+ *   (static stripping can't catch JS-assigned URLs or CSS url());
+ * - an in-memory localStorage/sessionStorage shim, because the sandboxed
+ *   iframe has an opaque origin where touching real storage throws and kills
+ *   the whole script.
+ */
+const RUNTIME_GUARDS = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:;"><script>(function(){function mem(){var s={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(s,k)?s[k]:null},setItem:function(k,v){s[k]=String(v)},removeItem:function(k){delete s[k]},clear:function(){s={}},key:function(i){return Object.keys(s)[i]||null},get length(){return Object.keys(s).length}}}try{window.localStorage.length}catch(e){Object.defineProperty(window,"localStorage",{value:mem()})}try{window.sessionStorage.length}catch(e){Object.defineProperty(window,"sessionStorage",{value:mem()})}})();</script>`;
+
+function injectRuntimeGuards(html: string): string {
+  const head = /<head\b[^>]*>/i.exec(html);
+  if (head) {
+    const at = head.index + head[0].length;
+    return html.slice(0, at) + RUNTIME_GUARDS + html.slice(at);
+  }
+  const doc = /<html\b[^>]*>/i.exec(html);
+  if (doc) {
+    const at = doc.index + doc[0].length;
+    return html.slice(0, at) + `<head>${RUNTIME_GUARDS}</head>` + html.slice(at);
+  }
+  return RUNTIME_GUARDS + html;
 }
 
 /** Lowercase, hyphenated filename derived from the product name. */

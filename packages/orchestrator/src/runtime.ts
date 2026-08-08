@@ -9,10 +9,15 @@ interface FetchResponseLike {
   text(): Promise<string>;
 }
 
+interface AbortSignalLike {
+  aborted: boolean;
+}
+
 interface FetchInitLike {
   method?: string;
   headers?: Record<string, string>;
   body?: string;
+  signal?: AbortSignalLike;
 }
 
 type FetchLike = (url: string, init?: FetchInitLike) => Promise<FetchResponseLike>;

@@ -140,7 +140,21 @@ export function ResultView({
             </p>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <section className="anim-rise mt-16">
+          <SectionHeading code="06">No prototype this run</SectionHeading>
+          <div
+            className="panel mt-4 p-6"
+            style={{ borderColor: "rgba(251,191,36,0.28)" }}
+          >
+            <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
+              The verdict said build, but prototype generation missed on this
+              attempt. The analysis and spec below stand — run it again for
+              another shot at the build.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* ---- analysis ---- */}
       <section className="mt-16 grid gap-10 lg:grid-cols-2">
