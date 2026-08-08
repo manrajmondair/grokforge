@@ -31,41 +31,54 @@ export function Intake({ onSubmit }: IntakeProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 pb-28 pt-20 sm:pt-28">
-      <header className="anim-rise">
-        <div className="flex items-center gap-3">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-[1px]"
-            style={{ background: "var(--signal)" }}
-          />
-          <span className="label">Idea foundry · powered by Grok</span>
+    <div className="mx-auto w-full max-w-6xl px-6 pb-28">
+      {/* ---- top nav ---- */}
+      <nav className="flex h-[72px] items-center justify-between">
+        <span className="display text-[22px] font-semibold tracking-[0.02em]">
+          Grok <span style={{ color: "var(--ink-dim)" }}>Forge</span>
+        </span>
+        <div className="mono hidden items-center gap-8 text-[11px] uppercase tracking-[0.18em] sm:flex" style={{ color: "var(--ink-dim)" }}>
+          <span>Foundry</span>
+          <span>Protocol</span>
+          <span>Specimens</span>
+        </div>
+        <a
+          href="https://x.ai/api"
+          target="_blank"
+          rel="noreferrer"
+          className="mono rounded-full border px-5 py-2 text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-[color:var(--seam-lit)]"
+          style={{ borderColor: "rgba(240,240,245,0.35)", color: "var(--ink)" }}
+        >
+          Powered by Grok
+        </a>
+      </nav>
+
+      <header className="anim-rise pt-16 sm:pt-24">
+        <div className="mono text-[12px] uppercase tracking-[0.24em]" style={{ color: "var(--ink-dim)" }}>
+          SpaceXAI Hackathon · Idea Foundry
         </div>
 
         <h1
-          className="mt-7 text-[clamp(2.8rem,8vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.035em]"
+          className="display mt-6 text-[clamp(4rem,14vw,10rem)] font-bold leading-[0.88]"
           style={{ color: "var(--ink)" }}
         >
           Grok Forge
-          <br />
-          <span style={{ color: "var(--ink-faint)" }}>
-            Ideas, stress-tested.
-          </span>
         </h1>
 
         <p
-          className="mt-8 max-w-xl text-balance text-lg leading-relaxed sm:text-xl"
-          style={{ color: "var(--ink-dim)" }}
+          className="display mt-2 text-[clamp(1.6rem,4.5vw,2.6rem)] font-medium leading-none"
+          style={{ color: "var(--ink-faint)" }}
         >
-          Paste a post. Get a verdict — and a working prototype.
+          Ideas, stress-tested
         </p>
 
         <p
-          className="mono mt-4 max-w-xl text-[12px] leading-relaxed"
-          style={{ color: "var(--ink-faint)" }}
+          className="mt-8 max-w-2xl text-balance text-lg leading-relaxed sm:text-xl"
+          style={{ color: "var(--ink-dim)" }}
         >
-          Paste a &ldquo;someone should build&rdquo; post. Grok extracts the idea,
-          searches X for real demand, calls a verdict, then compiles a working
-          prototype and the reply that ships it.
+          Paste a &ldquo;someone should build&rdquo; post. Grok extracts the
+          idea, searches X for real demand, calls a verdict — then compiles a
+          working prototype and the reply that ships it.
         </p>
       </header>
 

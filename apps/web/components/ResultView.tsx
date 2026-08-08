@@ -84,7 +84,7 @@ export function ResultView({
           <ScoreDial score={validation.score} color={accent} size={140} />
           <div className="min-w-[260px] flex-1">
             <h2
-              className="text-[clamp(2rem,5vw,3.2rem)] font-medium leading-[1.02] tracking-[-0.03em]"
+              className="display text-[clamp(2.6rem,6vw,4.2rem)] font-bold leading-[0.92]"
               style={{ color: accent }}
             >
               {VERDICT_LABEL[validation.verdict]}
