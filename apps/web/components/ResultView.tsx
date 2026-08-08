@@ -1,0 +1,295 @@
+"use client";
+
+import type { ForgeRunState } from "./useForgeRun";
+import {
+  MeterRow,
+  PostCard,
+  ScoreDial,
+  SectionHeading,
+  SignalCard,
+  VERDICT_COLOR,
+  VERDICT_LABEL,
+} from "./parts";
+import { PrototypeFrame } from "./PrototypeFrame";
+import { ReplyComposer } from "./ReplyComposer";
+
+const VERDICT_LINE: Record<string, string> = {
+  build: "Demand is real and the build is tractable. Ship the narrow version.",
+  risky: "There is a there there, but the failure modes below are load-bearing.",
+  skip: "The evidence does not support building this. Here is the case against.",
+};
+
+export function ResultView({
+  state,
+  onReset,
+}: {
+  state: ForgeRunState;
+  onReset: () => void;
+}) {
+  const { validation, spec, prototype, reply, post, extraction, error } = state;
+
+  if (error && !validation) {
+    return (
+      <div className="mx-auto w-full max-w-2xl px-6 pb-24 pt-24">
+        <div
+          className="panel anim-rise p-8"
+          style={{ borderColor: "rgba(255,77,77,0.35)" }}
+        >
+          <span className="label" style={{ color: "var(--abort)" }}>
+            Run aborted
+          </span>
+          <p className="mt-4 text-[17px] leading-relaxed">{error}</p>
+          <button
+            type="button"
+            onClick={onReset}
+            className="mono mt-8 rounded-[3px] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.16em]"
+            style={{ background: "var(--signal)", color: "#0a0500" }}
+          >
+            Start over
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!validation) return null;
+
+  const accent = VERDICT_COLOR[validation.verdict];
+  const skipped = validation.verdict === "skip";
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-6 pb-28 pt-14">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: accent }} />
+          <span className="label">Run complete</span>
+        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          className="mono rounded-[3px] border px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[color:var(--seam-lit)]"
+          style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
+        >
+          Forge another
+        </button>
+      </div>
+
+      {/* ---- verdict banner ---- */}
+      <section
+        className="anim-rise panel mt-8 overflow-hidden"
+        style={{ borderColor: "var(--seam)" }}
+      >
+        <div className="h-[3px] w-full" style={{ background: accent }} />
+        <div className="flex flex-wrap items-center gap-10 p-8">
+          <ScoreDial score={validation.score} color={accent} size={140} />
+          <div className="min-w-[260px] flex-1">
+            <h2
+              className="text-[clamp(2.2rem,6vw,3.6rem)] font-black uppercase leading-[0.9] tracking-[-0.035em]"
+              style={{ color: accent }}
+            >
+              {VERDICT_LABEL[validation.verdict]}
+            </h2>
+            <p
+              className="mt-3 max-w-lg text-balance text-[15px] leading-relaxed"
+              style={{ color: "var(--ink-dim)" }}
+            >
+              {VERDICT_LINE[validation.verdict]}
+            </p>
+            {spec ? (
+              <div className="mt-6">
+                <span className="label">Working name</span>
+                <p className="mt-1.5 text-[22px] font-bold tracking-tight">
+                  {spec.name}
+                </p>
+                <p
+                  className="mt-1 text-[14px] leading-relaxed"
+                  style={{ color: "var(--ink-dim)" }}
+                >
+                  {spec.tagline}
+                </p>
+              </div>
+            ) : extraction ? (
+              <p className="mt-6 text-[16px] font-semibold leading-snug">
+                {extraction.idea}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* ---- prototype ---- */}
+      {prototype && spec ? (
+        <section className="anim-rise mt-16">
+          <SectionHeading code="06">The prototype</SectionHeading>
+          <div className="mt-5">
+            <PrototypeFrame prototype={prototype} title={spec.name} />
+          </div>
+        </section>
+      ) : skipped ? (
+        <section className="anim-rise mt-16">
+          <SectionHeading code="06">No prototype</SectionHeading>
+          <div
+            className="panel mt-4 p-6"
+            style={{ borderColor: "rgba(255,77,77,0.28)" }}
+          >
+            <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
+              The forge stopped before the build stage. A verdict of{" "}
+              <span style={{ color: accent }}>skip</span> means the honest
+              deliverable is the argument against building, not a demo. The
+              analysis below is the product.
+            </p>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ---- analysis ---- */}
+      <section className="mt-16 grid gap-10 lg:grid-cols-2">
+        <div>
+          <SectionHeading code="04">Demand</SectionHeading>
+          <div className="panel mt-4 p-6">
+            <MeterRow label="Demand score" value={validation.demand.score} color={accent} />
+            <p
+              className="mt-5 text-[14px] leading-relaxed"
+              style={{ color: "var(--ink-dim)" }}
+            >
+              {validation.demand.summary}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <SectionHeading code="04">Feasibility</SectionHeading>
+          <div className="panel mt-4 p-6">
+            <MeterRow
+              label="Feasibility score"
+              value={validation.feasibility.score}
+              color={accent}
+            />
+            <p
+              className="mt-5 text-[14px] leading-relaxed"
+              style={{ color: "var(--ink-dim)" }}
+            >
+              {validation.feasibility.summary}
+            </p>
+            <p className="mono mt-4 text-[11px]" style={{ color: "var(--ink-faint)" }}>
+              Weekend buildable:{" "}
+              <span
+                style={{
+                  color: validation.feasibility.weekendBuildable
+                    ? "var(--go)"
+                    : "var(--hold)",
+                }}
+              >
+                {validation.feasibility.weekendBuildable ? "YES" : "NO"}
+              </span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ---- risks + mvp ---- */}
+      <section className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+        <div>
+          <SectionHeading>Risks, worst first</SectionHeading>
+          <ol className="panel mt-4 divide-y" style={{ borderColor: "var(--seam)" }}>
+            {validation.risks.length === 0 ? (
+              <li className="p-5 text-[14px]" style={{ color: "var(--ink-faint)" }}>
+                No blocking risks identified.
+              </li>
+            ) : (
+              validation.risks.map((risk, i) => (
+                <li
+                  key={`${i}-${risk.slice(0, 24)}`}
+                  className="flex gap-4 p-5"
+                  style={{ borderColor: "var(--seam)" }}
+                >
+                  <span
+                    className="mono shrink-0 text-[11px] font-bold"
+                    style={{ color: i === 0 ? "var(--abort)" : "var(--ink-faint)" }}
+                  >
+                    R{String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
+                    {risk}
+                  </span>
+                </li>
+              ))
+            )}
+          </ol>
+        </div>
+
+        <div>
+          <SectionHeading>Build this first</SectionHeading>
+          <div
+            className="panel mt-4 p-6"
+            style={{ background: "var(--panel)" }}
+          >
+            <p className="text-[15px] leading-relaxed">
+              {validation.mvpRecommendation}
+            </p>
+            {spec?.coreFeatures?.length ? (
+              <>
+                <div className="rule my-5" />
+                <span className="label">Core features</span>
+                <ul className="mt-3 space-y-2">
+                  {spec.coreFeatures.map((f, i) => (
+                    <li
+                      key={`${i}-${f.slice(0, 20)}`}
+                      className="flex gap-3 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
+                      <span className="mono shrink-0" style={{ color: "var(--signal)" }}>
+                        —
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* ---- evidence ---- */}
+      {validation.demand.signals?.length ? (
+        <section className="mt-16">
+          <SectionHeading code="03">
+            Evidence · {validation.demand.signals.length} posts
+          </SectionHeading>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {validation.demand.signals.map((signal, i) => (
+              <SignalCard key={`${signal.post.id}-${i}`} signal={signal} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* ---- reply ---- */}
+      {reply ? (
+        <section className="mt-16">
+          <SectionHeading code="07">Ship it back</SectionHeading>
+          <div className="mt-4 max-w-2xl">
+            <ReplyComposer reply={reply} post={post} />
+          </div>
+        </section>
+      ) : null}
+
+      {/* ---- source ---- */}
+      {post ? (
+        <section className="mt-16">
+          <SectionHeading code="01">Source post</SectionHeading>
+          <div className="panel mt-4 max-w-2xl p-5">
+            <PostCard post={post} compact />
+          </div>
+        </section>
+      ) : null}
+
+      {error ? (
+        <p className="mono mt-12 text-[12px]" style={{ color: "var(--abort)" }}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
