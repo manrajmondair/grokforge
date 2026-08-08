@@ -35,3 +35,4 @@ venv/
 
 # Vercel
 .vercel
+.env*
