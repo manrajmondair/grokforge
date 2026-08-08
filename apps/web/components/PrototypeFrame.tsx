@@ -49,8 +49,8 @@ export function PrototypeFrame({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
-            className="mono rounded-[2px] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em]"
-            style={{ background: "var(--signal)", color: "#0a0500" }}
+            className="mono rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em]"
+            style={{ background: "var(--signal)", color: "#0a0a0a" }}
           >
             Live
           </span>
@@ -64,7 +64,7 @@ export function PrototypeFrame({
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex overflow-hidden rounded-[3px] border"
+            className="flex overflow-hidden rounded-full border"
             style={{ borderColor: "var(--seam)" }}
           >
             {(["desktop", "phone"] as const).map((d) => (
@@ -85,7 +85,7 @@ export function PrototypeFrame({
           <button
             type="button"
             onClick={openFullScreen}
-            className="mono rounded-[3px] border px-4 py-2 text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-[color:var(--seam-lit)]"
+            className="mono rounded-full border px-4 py-2 text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-[color:var(--seam-lit)]"
             style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
           >
             Open full screen
@@ -93,8 +93,8 @@ export function PrototypeFrame({
           <button
             type="button"
             onClick={download}
-            className="mono rounded-[3px] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em]"
-            style={{ background: "var(--signal)", color: "#0a0500" }}
+            className="mono rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em]"
+            style={{ background: "var(--signal)", color: "#0a0a0a" }}
           >
             Download HTML
           </button>

@@ -42,8 +42,8 @@ export function ResultView({
           <button
             type="button"
             onClick={onReset}
-            className="mono mt-8 rounded-[3px] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.16em]"
-            style={{ background: "var(--signal)", color: "#0a0500" }}
+            className="mono mt-8 rounded-full px-6 py-3 text-[11px] font-bold uppercase tracking-[0.16em]"
+            style={{ background: "var(--signal)", color: "#0a0a0a" }}
           >
             Start over
           </button>
@@ -67,7 +67,7 @@ export function ResultView({
         <button
           type="button"
           onClick={onReset}
-          className="mono rounded-[3px] border px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[color:var(--seam-lit)]"
+          className="mono rounded-full border px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[color:var(--seam-lit)]"
           style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
         >
           Forge another
@@ -84,7 +84,7 @@ export function ResultView({
           <ScoreDial score={validation.score} color={accent} size={140} />
           <div className="min-w-[260px] flex-1">
             <h2
-              className="text-[clamp(2.2rem,6vw,3.6rem)] font-black uppercase leading-[0.9] tracking-[-0.035em]"
+              className="text-[clamp(2rem,5vw,3.2rem)] font-medium leading-[1.02] tracking-[-0.03em]"
               style={{ color: accent }}
             >
               {VERDICT_LABEL[validation.verdict]}

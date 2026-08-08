@@ -42,19 +42,21 @@ export function Intake({ onSubmit }: IntakeProps) {
         </div>
 
         <h1
-          className="mt-7 text-[clamp(3rem,11vw,7.5rem)] font-black uppercase leading-[0.84] tracking-[-0.045em]"
+          className="mt-7 text-[clamp(2.8rem,8vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.035em]"
           style={{ color: "var(--ink)" }}
         >
-          Grok
+          Grok Forge
           <br />
-          <span style={{ color: "var(--signal)" }}>Forge</span>
+          <span style={{ color: "var(--ink-faint)" }}>
+            Ideas, stress-tested.
+          </span>
         </h1>
 
         <p
           className="mt-8 max-w-xl text-balance text-lg leading-relaxed sm:text-xl"
           style={{ color: "var(--ink-dim)" }}
         >
-          Every idea on X, stress-tested and built.
+          Paste a post. Get a verdict — and a working prototype.
         </p>
 
         <p
@@ -76,7 +78,7 @@ export function Intake({ onSubmit }: IntakeProps) {
           Source post URL
         </label>
         <div
-          className="mt-3 flex flex-col gap-3 rounded border p-2 sm:flex-row sm:items-center"
+          className="mt-3 flex flex-col gap-3 rounded-2xl border p-2 sm:flex-row sm:items-center"
           style={{ background: "var(--carbon)", borderColor: "var(--seam)" }}
         >
           <input
@@ -94,8 +96,8 @@ export function Intake({ onSubmit }: IntakeProps) {
           <button
             type="submit"
             disabled={!url.trim()}
-            className="shrink-0 rounded-[3px] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.18em] transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-35"
-            style={{ background: "var(--signal)", color: "#0a0500" }}
+            className="shrink-0 rounded-full px-8 py-4 text-[14px] font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-35"
+            style={{ background: "var(--ink)", color: "#0a0a0a" }}
           >
             Forge it
           </button>

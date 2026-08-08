@@ -84,7 +84,7 @@ export function ReplyComposer({
       <div className="flex gap-3">
         <span
           className="mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
-          style={{ background: "var(--signal)", color: "#0a0500" }}
+          style={{ background: "var(--signal)", color: "#0a0a0a" }}
         >
           GF
         </span>

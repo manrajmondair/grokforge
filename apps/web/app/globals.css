@@ -3,20 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --void: #000000;
-  --carbon: #0a0a0a;
-  --panel: #16181c;
-  --seam: #2f3336;
-  --seam-lit: #3e4144;
-  --ink: #e7e9ea;
-  --ink-dim: #71767b;
-  --ink-faint: #565a5e;
-  --signal: #1d9bf0;
-  --signal-soft: rgba(29, 155, 240, 0.15);
-  --go: #00ba7c;
-  --hold: #ffd400;
-  --abort: #f4212e;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --void: #0a0a0a;
+  --carbon: #101010;
+  --panel: #161616;
+  --seam: #262626;
+  --seam-lit: #3a3a3a;
+  --ink: #ffffff;
+  --ink-dim: #9b9b9b;
+  --ink-faint: #666666;
+  --signal: #ffffff;
+  --signal-soft: rgba(255, 255, 255, 0.12);
+  --go: #4ade80;
+  --hold: #fbbf24;
+  --abort: #f87171;
+  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -26,8 +26,8 @@ html {
 body {
   background-color: var(--void);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica,
-    Arial, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
@@ -66,8 +66,8 @@ body::after {
 }
 
 ::selection {
-  background: var(--signal);
-  color: #000000;
+  background: #ffffff;
+  color: #0a0a0a;
 }
 
 @layer components {
@@ -88,7 +88,7 @@ body::after {
   .panel {
     background: var(--carbon);
     border: 1px solid var(--seam);
-    border-radius: 4px;
+    border-radius: 12px;
   }
 
   .rule {

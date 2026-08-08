@@ -178,7 +178,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     {state.extraction.searchQueries.map((q) => (
                       <span
                         key={q}
-                        className="mono rounded-[2px] px-2.5 py-1.5 text-[11px]"
+                        className="mono rounded-full px-2.5 py-1.5 text-[11px]"
                         style={{
                           background: "var(--signal-soft)",
                           color: "var(--signal)",
