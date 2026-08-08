@@ -5,8 +5,11 @@ import type { XPost } from "@forge/artifact-schema";
 import { DEMO_POSTS, compactNumber, initialsOf } from "./demo-posts";
 
 interface IntakeProps {
-  onSubmit: (url: string) => void;
+  onSubmit: (url: string, options?: { replay?: boolean }) => void;
 }
+
+/** The one demo post with a captured full run available for instant replay. */
+const REPLAY_POST_ID = "2080775894235480461";
 
 export function Intake({ onSubmit }: IntakeProps) {
   const [url, setUrl] = useState("");
@@ -18,9 +21,13 @@ export function Intake({ onSubmit }: IntakeProps) {
     onSubmit(value);
   }
 
-  function pick(post: XPost) {
+  // Shift+click on the flock card streams the captured run — same console,
+  // no live API dependency. Keeps stage demos immune to wifi and rate limits.
+  function pick(post: XPost, replay: boolean) {
     setUrl(post.url);
-    onSubmit(post.url);
+    onSubmit(post.url, {
+      replay: replay && post.id === REPLAY_POST_ID,
+    });
   }
 
   return (
@@ -106,7 +113,7 @@ export function Intake({ onSubmit }: IntakeProps) {
             <button
               key={post.id}
               type="button"
-              onClick={() => pick(post)}
+              onClick={(e) => pick(post, e.shiftKey)}
               className="group panel hairline-top relative overflow-hidden p-5 text-left transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
             >
               <span

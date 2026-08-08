@@ -245,9 +245,10 @@ export function useForgeRun() {
   }, []);
 
   const start = useCallback(
-    async (url: string) => {
+    async (url: string, options?: { replay?: boolean }) => {
       const target = url.trim();
       if (!target) return;
+      const replay = options?.replay === true;
 
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -259,7 +260,7 @@ export function useForgeRun() {
         const response = await fetch("/api/forge", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: target }),
+          body: JSON.stringify({ url: target, replay }),
           signal: controller.signal,
         });
 

@@ -10,8 +10,8 @@ export function ForgeConsole() {
   const { state, start, reset } = useForgeRun();
 
   const submit = useCallback(
-    (url: string) => {
-      void start(url);
+    (url: string, options?: { replay?: boolean }) => {
+      void start(url, options);
     },
     [start],
   );
