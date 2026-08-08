@@ -3,19 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --void: #06070a;
-  --carbon: #0d0f14;
-  --panel: #12151c;
-  --seam: #1e232d;
-  --seam-lit: #2d3542;
-  --ink: #eef1f6;
-  --ink-dim: #9aa3b2;
-  --ink-faint: #616a7a;
-  --signal: #ff5b04;
-  --signal-soft: rgba(255, 91, 4, 0.14);
-  --go: #37d67a;
-  --hold: #ffc857;
-  --abort: #ff4d4d;
+  --void: #000000;
+  --carbon: #0a0a0a;
+  --panel: #16181c;
+  --seam: #2f3336;
+  --seam-lit: #3e4144;
+  --ink: #e7e9ea;
+  --ink-dim: #71767b;
+  --ink-faint: #565a5e;
+  --signal: #1d9bf0;
+  --signal-soft: rgba(29, 155, 240, 0.15);
+  --go: #00ba7c;
+  --hold: #ffd400;
+  --abort: #f4212e;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -60,14 +60,14 @@ body::after {
   z-index: 0;
   background: radial-gradient(
     ellipse at center,
-    rgba(255, 91, 4, 0.11) 0%,
+    rgba(255, 255, 255, 0.045) 0%,
     transparent 62%
   );
 }
 
 ::selection {
   background: var(--signal);
-  color: #06070a;
+  color: #000000;
 }
 
 @layer components {

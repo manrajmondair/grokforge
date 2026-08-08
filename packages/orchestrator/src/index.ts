@@ -30,7 +30,7 @@ import {
 export { callGrokJson, extractJsonObject } from "./grok";
 
 /** X search is rate limited hard, so only the two best queries are ever run. */
-const MAX_SEARCHES = 2;
+const MAX_SEARCHES = 3;
 const RESULTS_PER_SEARCH = 10;
 const MAX_SIGNALS = 8;
 const MAX_CANDIDATES = 18;

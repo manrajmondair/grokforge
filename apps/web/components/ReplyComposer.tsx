@@ -133,7 +133,7 @@ export function ReplyComposer({
           onClick={copy}
           className="mono rounded-full px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] transition-opacity disabled:opacity-40"
           disabled={text.trim().length === 0}
-          style={{ background: "var(--ink)", color: "#06070a" }}
+          style={{ background: "var(--ink)", color: "#000000" }}
         >
           {copied ? "Copied" : "Copy reply"}
         </button>

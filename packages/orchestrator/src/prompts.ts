@@ -19,7 +19,7 @@ ${JSON_ONLY} Use exactly these keys:
 idea: one sentence, under 25 words.
 problem: the underlying user pain, one or two sentences.
 targetUser: who specifically feels that pain.
-searchQueries: 2-4 short X search queries (3-7 words each, plain keywords, no operators, no quotes, no hashtags) that would surface OTHER people complaining about this problem or asking for this tool. Vary the angle: the pain in the user's own words, the workaround they use today, the tool category.`;
+searchQueries: 3-4 short X search queries (2-5 words each, no operators, no hashtags) that would surface OTHER people complaining about this problem or asking for this tool. Write them the way people actually type on X: the core noun people would use plus "app" or "tool", the pain phrased colloquially, the name of any known workaround or existing tool in this space. Prefer broad-but-on-topic over specific-but-empty; a query that matches nothing is worthless.`;
 
 export function extractUser(post: XPost): string {
   return `Post to analyze:\n\n${postDigest(post)}`;
@@ -55,8 +55,9 @@ ${list}`;
 }
 
 export const VALIDATE_SYSTEM = `You are a blunt technical reviewer deciding whether a weekend prototype of this idea is worth building.
-Ground every claim in the evidence you are given. If the evidence is thin, say the evidence is thin and score demand low — do not manufacture confidence. "skip" is a legitimate and expected verdict.
+Ground every claim in the evidence you are given. If the evidence is thin, say the evidence is thin and score demand low — do not manufacture confidence.
 Judge feasibility as: can one competent developer ship a convincing working prototype in a weekend?
+Calibrate the verdict: "build" needs real demand signals AND weekend feasibility. "risky" is the right call when the idea is weekend-buildable but the demand evidence is thin or mixed — a cheap prototype is how you resolve that uncertainty, so lean toward "risky" over "skip" for buildable ideas. Reserve "skip" for ideas that are infeasible, incoherent, already saturated, or where the evidence actively contradicts demand. The recent-search window is only 7 days — absence of evidence there is weak evidence of absence.
 ${JSON_ONLY} Use exactly these keys:
 {"verdict": "build"|"risky"|"skip",
  "score": number,
