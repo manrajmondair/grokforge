@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --void: #000000;
-  --carbon: #0b0b0d;
-  --panel: #121214;
-  --seam: #262626;
-  --seam-lit: #3a3a3a;
-  --ink: #f0f0f5;
-  --ink-dim: #9b9b9b;
-  --ink-faint: #666666;
+  --void: #0a0a0a;
+  --carbon: #141414;
+  --panel: #1a1a1a;
+  --seam: rgba(255, 255, 255, 0.06);
+  --seam-lit: rgba(255, 255, 255, 0.14);
+  --ink: #ffffff;
+  --ink-dim: rgba(255, 255, 255, 0.5);
+  --ink-faint: rgba(255, 255, 255, 0.4);
   --signal: #ffffff;
   --signal-soft: rgba(255, 255, 255, 0.12);
   --go: #4ade80;
@@ -32,38 +32,6 @@ body {
   min-height: 100vh;
 }
 
-/* Launch-console backdrop: faint engineering grid plus a single warm bloom. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image: linear-gradient(
-      rgba(255, 255, 255, 0.022) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 35%, transparent 100%);
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  top: -34vh;
-  left: 50%;
-  width: 120vw;
-  height: 80vh;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.045) 0%,
-    transparent 62%
-  );
-}
 
 ::selection {
   background: #ffffff;
@@ -77,24 +45,22 @@ body::after {
   }
 
   .display {
-    font-family: var(--font-display), Impact, "Arial Narrow", sans-serif;
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
+    font-family: var(--font-sans), -apple-system, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.025em;
   }
 
   .label {
-    font-family: var(--mono);
-    font-size: 10px;
-    line-height: 1;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
     color: var(--ink-faint);
   }
 
   .panel {
-    background: var(--carbon);
+    background: var(--panel);
     border: 1px solid var(--seam);
-    border-radius: 12px;
+    border-radius: 16px;
   }
 
   .rule {

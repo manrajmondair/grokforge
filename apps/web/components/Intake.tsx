@@ -31,116 +31,112 @@ export function Intake({ onSubmit }: IntakeProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pb-28">
-      {/* ---- top nav ---- */}
-      <nav className="flex h-[72px] items-center justify-between">
-        <span className="display text-[22px] font-semibold tracking-[0.02em]">
-          Grok <span style={{ color: "var(--ink-dim)" }}>Forge</span>
+    <div className="mx-auto w-full max-w-6xl px-6 pb-24">
+      {/* ---- nav ---- */}
+      <nav className="flex h-16 items-center justify-between">
+        <span className="display text-[19px]" style={{ color: "var(--ink)" }}>
+          Grok Forge
         </span>
-        <div className="mono hidden items-center gap-8 text-[11px] uppercase tracking-[0.18em] sm:flex" style={{ color: "var(--ink-dim)" }}>
-          <span>Foundry</span>
-          <span>Protocol</span>
-          <span>Specimens</span>
+        <div
+          className="hidden items-center gap-8 text-[15px] sm:flex"
+          style={{ color: "var(--ink)" }}
+        >
+          <span className="cursor-default opacity-90">Foundry</span>
+          <span className="cursor-default opacity-90">Protocol</span>
+          <span className="cursor-default opacity-90">Specimens</span>
         </div>
         <a
-          href="https://x.ai/api"
+          href="https://x.ai"
           target="_blank"
           rel="noreferrer"
-          className="mono rounded-full border px-5 py-2 text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-[color:var(--seam-lit)]"
-          style={{ borderColor: "rgba(240,240,245,0.35)", color: "var(--ink)" }}
+          className="rounded-full px-4 py-2 text-[14px] font-medium transition-opacity hover:opacity-85"
+          style={{ background: "var(--ink)", color: "#0a0a0a" }}
         >
           Powered by Grok
         </a>
       </nav>
 
-      <header className="anim-rise pt-16 sm:pt-24">
-        <div className="mono text-[12px] uppercase tracking-[0.24em]" style={{ color: "var(--ink-dim)" }}>
-          SpaceXAI Hackathon · Idea Foundry
+      {/* ---- hero, centered like x.ai ---- */}
+      <header className="anim-rise mx-auto max-w-3xl pt-24 text-center sm:pt-32">
+        <div
+          className="flex items-center justify-center gap-2 text-[14px] font-medium"
+          style={{ color: "var(--ink-faint)" }}
+        >
+          <span>Grok Forge</span>
+          <span aria-hidden>·</span>
+          <span>SpaceXAI Hackathon</span>
         </div>
 
         <h1
-          className="display mt-6 text-[clamp(4rem,14vw,10rem)] font-bold leading-[0.88]"
-          style={{ color: "var(--ink)" }}
+          className="display mt-6 text-[clamp(2.6rem,6vw,3.75rem)] leading-[1.0]"
+          style={{ color: "var(--ink)", letterSpacing: "-0.025em" }}
         >
-          Grok Forge
+          Every idea on X,
+          <br />
+          stress-tested.
         </h1>
 
         <p
-          className="display mt-2 text-[clamp(1.6rem,4.5vw,2.6rem)] font-medium leading-none"
-          style={{ color: "var(--ink-faint)" }}
-        >
-          Ideas, stress-tested
-        </p>
-
-        <p
-          className="mt-8 max-w-2xl text-balance text-lg leading-relaxed sm:text-xl"
+          className="mx-auto mt-7 max-w-xl text-[17px] leading-relaxed sm:text-[19px]"
           style={{ color: "var(--ink-dim)" }}
         >
           Paste a &ldquo;someone should build&rdquo; post. Grok extracts the
-          idea, searches X for real demand, calls a verdict — then compiles a
-          working prototype and the reply that ships it.
+          idea, mines X for demand, calls a verdict — then compiles a working
+          prototype and the reply that ships it.
         </p>
+
+        {/* ---- input ---- */}
+        <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-xl">
+          <div
+            className="flex items-center gap-2 rounded-full border p-1.5 pl-5 transition-colors focus-within:border-[color:var(--seam-lit)]"
+            style={{ background: "var(--panel)", borderColor: "var(--seam)" }}
+          >
+            <input
+              id="post-url"
+              name="url"
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://x.com/username/status/…"
+              className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-[color:var(--ink-faint)]"
+              style={{ color: "var(--ink)" }}
+            />
+            <button
+              type="submit"
+              disabled={!url.trim()}
+              className="shrink-0 rounded-full px-5 py-2 text-[14px] font-medium transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35"
+              style={{ background: "var(--ink)", color: "#0a0a0a" }}
+            >
+              Forge it
+            </button>
+          </div>
+        </form>
       </header>
 
-      <form
-        onSubmit={handleSubmit}
-        className="anim-rise mt-12"
-        style={{ animationDelay: "60ms" }}
-      >
-        <label htmlFor="post-url" className="label">
-          Source post URL
-        </label>
+      {/* ---- divider + demo posts ---- */}
+      <section className="anim-rise mt-24" style={{ animationDelay: "120ms" }}>
         <div
-          className="mt-3 flex flex-col gap-3 rounded-2xl border p-2 sm:flex-row sm:items-center"
-          style={{ background: "var(--carbon)", borderColor: "var(--seam)" }}
-        >
-          <input
-            id="post-url"
-            name="url"
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://x.com/username/status/1234567890"
-            className="mono min-w-0 flex-1 bg-transparent px-4 py-4 text-[15px] outline-none placeholder:text-[color:var(--ink-faint)]"
-            style={{ color: "var(--ink)" }}
-          />
-          <button
-            type="submit"
-            disabled={!url.trim()}
-            className="shrink-0 rounded-full px-8 py-4 text-[14px] font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-35"
-            style={{ background: "var(--ink)", color: "#0a0a0a" }}
-          >
-            Forge it
-          </button>
-        </div>
-      </form>
+          className="h-px w-full"
+          style={{ background: "var(--seam)" }}
+        />
+        <p className="label mt-10">Or run a live specimen</p>
 
-      <section className="anim-rise mt-16" style={{ animationDelay: "120ms" }}>
-        <div className="flex items-center gap-4">
-          <span className="label">Or run a live specimen</span>
-          <div className="rule flex-1" />
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {DEMO_POSTS.map((post) => (
             <button
               key={post.id}
               type="button"
               onClick={(e) => pick(post, e.shiftKey)}
-              className="group panel hairline-top relative overflow-hidden p-5 text-left transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+              className="panel p-5 text-left transition-colors duration-150 hover:bg-[#202020]"
+              style={{ borderColor: "var(--seam)" }}
             >
-              <span
-                className="pointer-events-none absolute inset-y-0 left-0 w-[2px] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-                style={{ background: "var(--signal)" }}
-              />
               <div className="flex items-start gap-3">
                 <span
-                  className="mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-medium"
                   style={{
-                    background: "var(--panel)",
-                    border: "1px solid var(--seam-lit)",
+                    background: "rgba(255,255,255,0.08)",
                     color: "var(--ink-dim)",
                   }}
                 >
@@ -148,24 +144,27 @@ export function Intake({ onSubmit }: IntakeProps) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="truncate text-[14px] font-semibold">
+                    <span
+                      className="truncate text-[14px] font-medium"
+                      style={{ color: "var(--ink)" }}
+                    >
                       {post.authorName}
                     </span>
                     <span
-                      className="mono truncate text-[12px]"
+                      className="truncate text-[13px]"
                       style={{ color: "var(--ink-faint)" }}
                     >
                       @{post.authorUsername}
                     </span>
                   </div>
                   <p
-                    className="mt-2 whitespace-pre-line text-[14px] leading-relaxed"
-                    style={{ color: "var(--ink-dim)" }}
+                    className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed"
+                    style={{ color: "rgba(255,255,255,0.7)" }}
                   >
                     {post.text}
                   </p>
                   <div
-                    className="mono mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[11px]"
+                    className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]"
                     style={{ color: "var(--ink-faint)" }}
                   >
                     <span>{compactNumber(post.metrics.likes)} likes</span>

@@ -132,7 +132,7 @@ export function ReplyComposer({
         <button
           type="button"
           onClick={copy}
-          className="mono rounded-full px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] transition-opacity disabled:opacity-40"
+          className="rounded-full px-5 py-2 text-[14px] font-medium transition-opacity hover:opacity-85 disabled:opacity-40"
           disabled={text.trim().length === 0}
           style={{ background: "var(--ink)", color: "#000000" }}
         >

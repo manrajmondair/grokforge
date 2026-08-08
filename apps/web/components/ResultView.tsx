@@ -42,7 +42,7 @@ export function ResultView({
           <button
             type="button"
             onClick={onReset}
-            className="mono mt-8 rounded-full px-6 py-3 text-[11px] font-bold uppercase tracking-[0.16em]"
+            className="mt-8 rounded-full px-5 py-2.5 text-[14px] font-medium"
             style={{ background: "var(--signal)", color: "#0a0a0a" }}
           >
             Start over
@@ -67,7 +67,7 @@ export function ResultView({
         <button
           type="button"
           onClick={onReset}
-          className="mono rounded-full border px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[color:var(--seam-lit)]"
+          className="rounded-full border px-4 py-2 text-[14px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
           style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
         >
           Forge another
@@ -84,7 +84,7 @@ export function ResultView({
           <ScoreDial score={validation.score} color={accent} size={140} />
           <div className="min-w-[260px] flex-1">
             <h2
-              className="display text-[clamp(2.6rem,6vw,4.2rem)] font-bold leading-[0.92]"
+              className="display text-[clamp(2.2rem,5vw,3.5rem)] leading-[1.0]"
               style={{ color: accent }}
             >
               {VERDICT_LABEL[validation.verdict]}
