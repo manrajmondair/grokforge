@@ -9,18 +9,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { XPost } from "@forge/artifact-schema";
 import type { XMention } from "@forge/x";
 import { useForgeRun } from "@/components/useForgeRun";
+import type { BuildItem } from "./BuildsView";
 import { loadCaptureAssets, type CaptureAssets } from "./foundry-assets";
 import { MentionStrip, type MentionWatchProps } from "./MentionWatch";
 import { RightRail, type TrendItem } from "./RightRail";
 import { Sidebar, type XView } from "./Sidebar";
 import { Timeline, type TimelineTab } from "./Timeline";
+import { useForkRun, type ForkThread } from "./useForkRun";
 import { useMentions } from "./useMentions";
 import {
   REPLAY_POST_ID,
   X,
   buildTimeline,
   fromRunState,
+  toDoc,
+  toResult,
   type CaptureLite,
+  type ForgeDoc,
   type ForgeReply,
   type TimelineItem,
 } from "./x-data";
@@ -29,6 +34,9 @@ import {
 const PrototypeOverlay = dynamic(() => import("./PrototypeOverlay"), {
   ssr: false,
 });
+
+// Docs are a click most sessions never make; the panel loads when one does.
+const DocsOverlay = dynamic(() => import("./DocsOverlay"), { ssr: false });
 
 function focusPost(id: string) {
   window.setTimeout(() => {
@@ -40,6 +48,7 @@ function focusPost(id: string) {
 
 export function Shell({ captures }: { captures: CaptureLite[] }) {
   const { state, start } = useForgeRun();
+  const { forks, startFork } = useForkRun();
 
   const [view, setView] = useState<XView>("home");
   const [tab, setTab] = useState<TimelineTab>("foryou");
@@ -51,6 +60,7 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
   const [runErrors, setRunErrors] = useState<Record<string, string>>({});
   const [runPostId, setRunPostId] = useState<string | null>(null);
   const [overlay, setOverlay] = useState<ForgeReply | null>(null);
+  const [docsFor, setDocsFor] = useState<ForgeReply | null>(null);
   const [autoForge, setAutoForge] = useState(false);
   const [mentionsOpen, setMentionsOpen] = useState(false);
 
@@ -60,6 +70,20 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const now = mounted ? Date.now() : null;
+
+  // Switching views swaps the whole center column for one of a different
+  // height, and the window keeps its scroll offset across the swap — clamped to
+  // whatever the new column can reach. Builds would open partway down its grid
+  // after a scrolled timeline, and Home would come back somewhere it was never
+  // left. Skipped on the first pass so a deep link keeps the post it aimed at.
+  const viewedOnce = useRef(false);
+  useEffect(() => {
+    if (!viewedOnce.current) {
+      viewedOnce.current = true;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+  }, [view]);
 
   // Runs whose outcome has already been folded into state — a finished run
   // keeps emitting the same terminal state, and it must land exactly once.
@@ -155,7 +179,6 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
           name: item.captured?.name ?? "",
           author: item.post.authorUsername,
           verdict: item.captured?.verdict ?? "risky",
-          score: item.captured?.score ?? 0,
         })),
     [timeline],
   );
@@ -301,11 +324,145 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
     [ensureAssets],
   );
 
-  // The overlay holds a snapshot, so its document is re-read from the archive
-  // on every render — a payload that lands after the click still opens it.
-  const overlayHtml =
-    overlay?.prototypeHtml ??
-    (overlay?.slug ? assets[overlay.slug]?.prototypeHtml ?? null : null);
+  // Overlays and downloads hold snapshots taken at click time, so the archive is
+  // re-read through here on every use: a payload that lands after the click
+  // still opens, still downloads, still documents.
+  const hydrate = useCallback(
+    (reply: ForgeReply): ForgeReply => {
+      if (reply.prototypeHtml || !reply.slug) return reply;
+      const payload = assets[reply.slug];
+      if (!payload) return reply;
+      return {
+        ...reply,
+        prototypeHtml: payload.prototypeHtml,
+        heroDataUri: reply.heroDataUri ?? payload.heroDataUri,
+      };
+    },
+    [assets],
+  );
+
+  /**
+   * The same hydration, for the two actions that cannot re-render their way to
+   * a payload: a download and a fork each need the document in hand at the
+   * moment they fire, so they wait on the archive chunk rather than no-op if the
+   * click beat it. `loadCaptureAssets` memoizes, so this costs a microtask once
+   * the chunk is in.
+   */
+  const resolve = useCallback(
+    async (reply: ForgeReply): Promise<ForgeReply> => {
+      const local = hydrate(reply);
+      if (local.prototypeHtml || !local.slug) return local;
+      const payload = (await loadCaptureAssets()).get(local.slug);
+      return payload
+        ? {
+            ...local,
+            prototypeHtml: payload.prototypeHtml,
+            heroDataUri: local.heroDataUri ?? payload.heroDataUri,
+          }
+        : local;
+    },
+    [hydrate],
+  );
+
+  const openDocs = useCallback(
+    (reply: ForgeReply) => {
+      ensureAssets();
+      setDocsFor(reply);
+    },
+    [ensureAssets],
+  );
+
+  /**
+   * CODE. The archive stores documents without the Tailwind runtime, so the
+   * file that leaves here is re-assembled first — what downloads has to open
+   * standalone, offline, with no network of any kind. The splice module is
+   * imported at click time: it carries the runtime, and the point of keeping the
+   * prototype viewer lazy was to keep that out of the first load.
+   */
+  const downloadCode = useCallback(
+    (reply: ForgeReply) => {
+      ensureAssets();
+      void (async () => {
+        const html = (await resolve(reply)).prototypeHtml;
+        if (!html) return;
+        const { withPrototypeRuntime } = await import("@/lib/proto-runtime");
+        const blob = new Blob([withPrototypeRuntime(html)], {
+          type: "text/html;charset=utf-8",
+        });
+        const href = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.download = reply.filename;
+        anchor.rel = "noopener";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        // Safari needs the object URL to outlive the click by a beat.
+        window.setTimeout(() => URL.revokeObjectURL(href), 4000);
+      })();
+    },
+    [ensureAssets, resolve],
+  );
+
+  const forkThreads = useMemo(() => {
+    const groups: Record<string, ForkThread[]> = {};
+    for (const fork of forks) {
+      (groups[fork.parentId] ??= []).push(fork);
+    }
+    return groups;
+  }, [forks]);
+
+  const forkBusy = useMemo(
+    () => forks.some((fork) => fork.state.phase === "running"),
+    [forks],
+  );
+
+  /**
+   * FORK. A capture never kept the run that produced it, so the branch point is
+   * reconstructed from what it did keep — `toResult` rebuilds a well-formed
+   * `ForgeRunResult` from either a live run or an archived entry, which is what
+   * lets a two-week-old FOUNDRY build be forked on the same call as one forged
+   * a second ago. Version numbers count off the post, not the parent, so a fork
+   * of a fork still reads as the next one down the thread.
+   */
+  const forkBuild = useCallback(
+    (postId: string, parent: ForgeReply, instruction: string) => {
+      ensureAssets();
+      const version = (forkThreads[postId]?.length ?? 0) + 2;
+      setOpenThreads((prev) => ({ ...prev, [postId]: true }));
+      void (async () => {
+        const base = toResult(await resolve(parent));
+        if (!base) return;
+        await startFork({ postId, name: parent.name, version }, base, instruction);
+      })();
+    },
+    [ensureAssets, resolve, forkThreads, startFork],
+  );
+
+  // Builds is the shelf of everything with a working prototype behind it —
+  // `items`, not `timeline`, so a post forged from a live @grokforge mention
+  // lands on the shelf too instead of only the curated feed's captures.
+  const builds = useMemo<BuildItem[]>(() => {
+    const out: BuildItem[] = [];
+    for (const item of items) {
+      const reply = replyFor(item);
+      if (!reply?.hasPrototype) continue;
+      out.push({
+        postId: item.post.id,
+        author: item.post.authorUsername,
+        reply,
+      });
+    }
+    return out;
+  }, [items, replyFor]);
+
+  // Hero images live in the lazy archive chunk; the grid is nothing without them.
+  useEffect(() => {
+    if (view === "builds") ensureAssets();
+  }, [view, ensureAssets]);
+
+  const overlayHtml = overlay ? hydrate(overlay).prototypeHtml : null;
+  const doc: ForgeDoc | null = docsFor ? toDoc(hydrate(docsFor)) : null;
 
   return (
     <div
@@ -334,11 +491,17 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
               onOpen={setMentionsOpen}
             />
           }
+          forkThreads={forkThreads}
+          forkBusy={forkBusy}
+          builds={builds}
           onCompose={setComposingId}
           onCancelCompose={() => setComposingId(null)}
           onSubmit={submit}
           onToggleThread={toggleThread}
           onOpenPrototype={openPrototype}
+          onDownloadCode={downloadCode}
+          onOpenDocs={openDocs}
+          onFork={forkBuild}
         />
 
         <RightRail watch={watch} trends={trends} onOpenTrend={openTrend} />
@@ -352,6 +515,8 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
           onClose={() => setOverlay(null)}
         />
       ) : null}
+
+      {doc ? <DocsOverlay doc={doc} onClose={() => setDocsFor(null)} /> : null}
     </div>
   );
 }

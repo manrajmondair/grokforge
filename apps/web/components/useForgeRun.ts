@@ -97,6 +97,19 @@ function readHero(data: unknown): HeroImage | null {
     : null;
 }
 
+/**
+ * Whether a build payload is actually a document artifact.
+ *
+ * Not every capability completes this stage with one: a concept film reports a
+ * media payload over the same stage id. Casting that into `prototype` would
+ * survive the run, because the done event falls back to the state value
+ * whenever the result carries no prototype of its own.
+ */
+function isPrototype(data: unknown): data is PrototypeArtifact {
+  const obj = asObject(data);
+  return !!obj && typeof obj.html === "string" && typeof obj.filename === "string";
+}
+
 function applyStageData(state: ForgeRunState, event: ForgeEvent): ForgeRunState {
   if (event.data === undefined) return state;
 
@@ -130,7 +143,7 @@ function applyStageData(state: ForgeRunState, event: ForgeEvent): ForgeRunState 
     case "build_spec":
       return { ...state, spec: event.data as BuildSpec };
     case "generate_prototype":
-      return { ...state, prototype: event.data as PrototypeArtifact };
+      return isPrototype(event.data) ? { ...state, prototype: event.data } : state;
     case "draft_reply":
       return { ...state, reply: event.data as ReplyDraft };
     case "done": {

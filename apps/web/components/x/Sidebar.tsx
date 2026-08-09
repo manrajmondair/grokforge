@@ -10,6 +10,7 @@ import {
   IconCommunities,
   IconExplore,
   IconFeather,
+  IconGrid,
   IconGrok,
   IconHome,
   IconMail,
@@ -19,7 +20,7 @@ import {
 } from "./icons";
 import { X } from "./x-data";
 
-export type XView = "home" | "forge";
+export type XView = "home" | "forge" | "builds";
 
 interface NavRow {
   id: string;
@@ -38,6 +39,9 @@ const ROWS: NavRow[] = [
   { id: "communities", label: "Communities", icon: <IconCommunities /> },
   { id: "premium", label: "Premium", icon: <XLogo size={26} /> },
   { id: "profile", label: "Profile", icon: <IconProfile /> },
+  // A profile's Builds tab, promoted to the nav: it is the shelf of everything
+  // this account has shipped, and it sits where the profile it belongs to sits.
+  { id: "builds", label: "Builds", icon: <IconGrid />, view: "builds" },
 ];
 
 interface SidebarProps {

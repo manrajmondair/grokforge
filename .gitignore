@@ -36,3 +36,6 @@ venv/
 # Vercel
 .vercel
 .env*
+
+# Local run captures
+.captures/

@@ -118,7 +118,7 @@ Problem: ${extraction.problem}
 Target user: ${extraction.targetUser}
 Category: ${extraction.category}
 
-Reviewer verdict: ${validation.verdict} (${validation.score}/100)
+Reviewer verdict: ${validation.verdict}
 Recommended MVP: ${validation.mvpRecommendation}
 Known risks: ${validation.risks.join("; ")}
 

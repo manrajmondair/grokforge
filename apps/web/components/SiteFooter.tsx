@@ -1,3 +1,7 @@
+/** The launch film, served straight from blob storage. */
+const FILM_URL =
+  "https://ioliezcgafv1jtqw.public.blob.vercel-storage.com/film/launch.mp4";
+
 const COLUMNS = [
   {
     heading: "Product",
@@ -5,6 +9,7 @@ const COLUMNS = [
       { label: "Forge a post", href: "#" },
       { label: "Live specimens", href: "#specimens" },
       { label: "Inside X", href: "/x" },
+      { label: "Launch film", href: FILM_URL },
     ],
   },
   {

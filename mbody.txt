@@ -1,1 +1,0 @@
-{"error":"Polling too fast. Slow down and try again shortly.","retryAfterSec":4}

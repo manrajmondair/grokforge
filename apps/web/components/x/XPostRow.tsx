@@ -7,8 +7,9 @@
 import type { ForgeRunState } from "@/components/useForgeRun";
 import { Action, Avatar, RichText } from "./bits";
 import { Composer } from "./Composer";
-import { ForgeThread } from "./ForgeThread";
+import { ForgeThread, ForkPending } from "./ForgeThread";
 import { RunStrip } from "./RunStrip";
+import type { ForkThread } from "./useForkRun";
 import {
   IconAnvil,
   IconLike,
@@ -37,11 +38,18 @@ export interface XPostRowProps {
   runState: ForgeRunState | null;
   runError: string | null;
   now: number | null;
+  /** forks of this post's build, oldest first */
+  forks: ForkThread[];
+  /** a fork is streaming somewhere on the surface */
+  forkBusy: boolean;
   onCompose: () => void;
   onCancelCompose: () => void;
   onSubmit: (replay: boolean) => void;
   onToggleThread: () => void;
   onOpenPrototype: (reply: ForgeReply) => void;
+  onDownloadCode: (reply: ForgeReply) => void;
+  onOpenDocs: (reply: ForgeReply) => void;
+  onFork: (parent: ForgeReply, instruction: string) => void;
 }
 
 function seedOf(id: string): number {
@@ -58,11 +66,16 @@ export function XPostRow({
   runState,
   runError,
   now,
+  forks,
+  forkBusy,
   onCompose,
   onCancelCompose,
   onSubmit,
   onToggleThread,
   onOpenPrototype,
+  onDownloadCode,
+  onOpenDocs,
+  onFork,
 }: XPostRowProps) {
   const { post } = item;
   const connected = threadOpen || composing || running || Boolean(runError);
@@ -197,9 +210,37 @@ export function XPostRow({
         <ForgeThread
           reply={reply}
           seed={seed}
+          canFork={Boolean(reply.post)}
+          forkBusy={forkBusy}
           onOpenPrototype={() => onOpenPrototype(reply)}
+          onDownloadCode={() => onDownloadCode(reply)}
+          onOpenDocs={() => onOpenDocs(reply)}
+          onFork={(instruction) => onFork(reply, instruction)}
         />
       ) : null}
+
+      {/* Forks hang off the same thread, each one version further down. A fork
+          in flight shows the run strip the first build showed; once it lands it
+          becomes an ordinary Forge reply, forkable in its own right. */}
+      {threadOpen && reply
+        ? forks.map((fork) => {
+            const forked = fork.reply;
+            if (!forked) return <ForkPending key={fork.key} fork={fork} />;
+            return (
+              <ForgeThread
+                key={fork.key}
+                reply={forked}
+                seed={seed + fork.version}
+                canFork={Boolean(forked.post)}
+                forkBusy={forkBusy}
+                onOpenPrototype={() => onOpenPrototype(forked)}
+                onDownloadCode={() => onDownloadCode(forked)}
+                onOpenDocs={() => onOpenDocs(forked)}
+                onFork={(instruction) => onFork(forked, instruction)}
+              />
+            );
+          })
+        : null}
 
       {threadOpen && reply ? (
         <button

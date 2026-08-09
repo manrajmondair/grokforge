@@ -15,7 +15,7 @@ const MAX_BYTES = 6 * 1024 * 1024;
  * stop a loop from filling the blob store. Same per-instance caveats as every
  * other route's limiter — a cost guard, not a quota.
  */
-const PER_IP = { limit: 10, windowMs: 10 * 60_000 };
+const PER_IP = { limit: 100, windowMs: 10 * 60_000 };
 
 function json(
   body: { id: string | null; error?: string; retryAfterSec?: number },

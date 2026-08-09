@@ -39,8 +39,8 @@ function EntryBody({ entry }: { entry: FoundryEntry }) {
         <img
           src={entry.heroDataUri}
           alt={entry.name}
-          className="mb-4 h-28 w-full rounded-[12px] object-cover"
-          style={{ border: "1px solid var(--seam)" }}
+          className="mb-4 h-28 w-full rounded-[12px] border object-cover"
+          style={{ borderColor: "var(--seam)" }}
         />
       ) : null}
       <div className="flex items-start justify-between gap-4">
@@ -61,17 +61,9 @@ function EntryBody({ entry }: { entry: FoundryEntry }) {
         <VerdictChip verdict={entry.verdict} />
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between gap-3">
-        <span className="truncate text-[13px]" style={{ color: "var(--ink-dim)" }}>
-          @{entry.post.authorUsername}
-        </span>
-        <span
-          className="mono shrink-0 text-[11px] font-bold"
-          style={{ color: "var(--ink-dim)" }}
-        >
-          {Math.max(0, Math.min(100, Math.round(entry.score)))}/100
-        </span>
-      </div>
+      <p className="mt-4 truncate text-[13px]" style={{ color: "var(--ink-dim)" }}>
+        @{entry.post.authorUsername}
+      </p>
     </>
   );
 }
@@ -81,6 +73,8 @@ export function FoundryArchive() {
 
   const close = useCallback(() => setOpen(null), []);
 
+  // Archived documents omit the Tailwind runtime; splice it back in for the
+  // one entry actually being previewed.
   const openHtml = useMemo(
     () =>
       open?.prototypeHtml ? withPrototypeRuntime(open.prototypeHtml) : undefined,
@@ -96,13 +90,17 @@ export function FoundryArchive() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
 
+  // Nothing captured yet — the section stays entirely out of the page.
   if (FOUNDRY.length === 0) return null;
 
   return (
     <section className="anim-rise mt-24" style={{ animationDelay: "180ms" }}>
       <div className="h-px w-full" style={{ background: "var(--seam)" }} />
       <div className="mt-10 flex items-center gap-3">
-        <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--xai-orange)" }} />
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: "var(--xai-orange)" }}
+        />
         <span className="label">From the Foundry</span>
       </div>
 
@@ -113,7 +111,7 @@ export function FoundryArchive() {
               key={entry.slug}
               type="button"
               onClick={() => setOpen(entry)}
-              className="panel p-5 text-left transition-all duration-200 hover:bg-[color:var(--panel-lit)] "
+              className="panel p-5 text-left transition-all duration-200 hover:bg-[color:var(--panel-lit)]"
             >
               <EntryBody entry={entry} />
             </button>
@@ -124,7 +122,10 @@ export function FoundryArchive() {
               style={{ borderColor: "var(--seam)" }}
             >
               <EntryBody entry={entry} />
-              <p className="mono mt-3 text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--ink-whisper)" }}>
+              <p
+                className="mono mt-3 text-[10px] uppercase tracking-[0.08em]"
+                style={{ color: "var(--ink-whisper)" }}
+              >
                 No prototype — skipped
               </p>
             </div>
@@ -146,14 +147,20 @@ export function FoundryArchive() {
             className="panel flex h-[80vh] w-full max-w-5xl flex-col overflow-hidden"
           >
             <div
-              className="flex shrink-0 items-center justify-between gap-4 px-5 py-3.5"
-              style={{ borderBottom: "1px solid var(--seam)" }}
+              className="flex shrink-0 items-center justify-between gap-4 border-b px-5 py-3.5"
+              style={{ borderColor: "var(--seam)" }}
             >
               <div className="min-w-0">
-                <span className="display block truncate text-[17px]" style={{ color: "var(--ink)" }}>
+                <span
+                  className="display block truncate text-[17px]"
+                  style={{ color: "var(--ink)" }}
+                >
                   {open.name}
                 </span>
-                <span className="block truncate text-[13px]" style={{ color: "var(--ink-dim)" }}>
+                <span
+                  className="block truncate text-[13px]"
+                  style={{ color: "var(--ink-dim)" }}
+                >
                   {open.tagline}
                 </span>
               </div>

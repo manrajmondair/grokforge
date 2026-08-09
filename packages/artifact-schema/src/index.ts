@@ -56,6 +56,10 @@ export interface IdeaExtraction {
   problem: string;
   targetUser: string;
   category: "software" | "hardware" | "service" | "other";
+  /** which forge capability best serves this request; set by the interpret pass */
+  capability?: "software-prototype" | "hardware-dossier" | "imagine-video" | null;
+  /** the tagger's explicit instruction text, when the summons carried one */
+  instruction?: string | null;
   /** 2-4 X search queries to find demand evidence */
   searchQueries: string[];
 }
@@ -120,4 +124,6 @@ export interface ForgeRunResult {
   reply: ReplyDraft | null;
   /** product hero shot from Grok Imagine; absent/null when not generated */
   heroImage?: HeroImage | null;
+  /** primary media artifact for capabilities whose output is a video */
+  media?: { kind: "video"; url: string; durationSec?: number } | null;
 }

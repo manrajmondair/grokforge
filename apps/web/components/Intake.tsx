@@ -21,7 +21,7 @@ const PIPELINE = [
   { code: "01", label: "Fetch", desc: "Pull the post from X" },
   { code: "02", label: "Extract", desc: "Isolate the idea" },
   { code: "03", label: "Search", desc: "Mine X for demand" },
-  { code: "04", label: "Validate", desc: "Score & verdict" },
+  { code: "04", label: "Validate", desc: "Evidence & verdict" },
   { code: "05", label: "Spec", desc: "Build instruction" },
   { code: "06", label: "Prototype", desc: "Working code" },
   { code: "07", label: "Reply", desc: "Ship it back" },
@@ -272,12 +272,12 @@ export function Intake({ onSubmit }: IntakeProps) {
               {
                 num: "02",
                 title: "Validate",
-                body: "Demand and feasibility are scored. Risks are ranked. A verdict is called: build, risky, or skip.",
+                body: "Demand and feasibility are weighed against real posts. Risks are ranked worst-first. A verdict is called: build, risky, or skip.",
               },
               {
                 num: "03",
                 title: "Build",
-                body: "A full spec is written. A working single-file prototype is compiled. A reply is drafted and shipped back.",
+                body: "A full spec is written, then the deliverable the idea actually asks for — a working prototype, an engineering dossier, or a concept film. A reply ships it back.",
               },
             ].map((step) => (
               <div

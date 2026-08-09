@@ -24,6 +24,12 @@ export interface Oauth1Options {
   consumerSecret: string;
   token: string;
   tokenSecret: string;
+  /**
+   * Extra request parameters to fold into the signature (§3.4.1.3.1). Use this
+   * *only* for an `application/x-www-form-urlencoded` body, whose parameters the
+   * spec collects; a JSON or multipart body must leave this unset.
+   */
+  params?: Record<string, string>;
   /** override the random nonce (tests only) */
   nonce?: string;
   /** override the clock, in whole seconds since the epoch (tests only) */
@@ -104,6 +110,7 @@ export function oauth1Header(opts: Oauth1Options): string {
 
   const signed: Array<[string, string]> = Object.entries(oauthParams);
   for (const [key, value] of parsed.searchParams) signed.push([key, value]);
+  for (const [key, value] of Object.entries(opts.params ?? {})) signed.push([key, value]);
 
   const base = [
     opts.method.toUpperCase(),

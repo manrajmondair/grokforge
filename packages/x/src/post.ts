@@ -74,8 +74,16 @@ function reasonForStatus(status: number): string {
  * The reply is threaded via the v2 `reply.in_reply_to_tweet_id` field, which is
  * what makes the post land under the original rather than as a standalone
  * tweet nobody will see in context.
+ *
+ * `mediaId` attaches already-uploaded media (see `media.ts`). It must name an
+ * id X has finished processing — attaching one that is still transcoding is a
+ * 400 here, on the half of the operation that cannot be retried for free.
  */
-export async function postReply(text: string, inReplyToId: string): Promise<PostReplyResult> {
+export async function postReply(
+  text: string,
+  inReplyToId: string,
+  mediaId?: string,
+): Promise<PostReplyResult> {
   const creds = credentials();
   if (!creds) return { ok: false, reason: "not_configured" };
 
@@ -83,6 +91,11 @@ export async function postReply(text: string, inReplyToId: string): Promise<Post
   if (!body) return { ok: false, reason: "empty_text" };
   if (Array.from(body).length > CHAR_LIMIT) return { ok: false, reason: "text_too_long" };
   if (!/^\d{5,25}$/.test(inReplyToId.trim())) return { ok: false, reason: "invalid_reply_target" };
+
+  const media = mediaId?.trim();
+  if (media !== undefined && media !== "" && !/^\d{5,25}$/.test(media)) {
+    return { ok: false, reason: "invalid_media_id" };
+  }
 
   try {
     const res = await fetch(ENDPOINT, {
@@ -97,6 +110,7 @@ export async function postReply(text: string, inReplyToId: string): Promise<Post
       body: JSON.stringify({
         text: body,
         reply: { in_reply_to_tweet_id: inReplyToId.trim() },
+        ...(media ? { media: { media_ids: [media] } } : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

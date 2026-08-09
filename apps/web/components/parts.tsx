@@ -91,109 +91,28 @@ export function PostCard({ post, compact }: { post: XPost; compact?: boolean }) 
   );
 }
 
-export function ScoreDial({
-  score,
-  color,
-  size = 132,
-  caption,
-}: {
-  score: number;
-  color: string;
-  size?: number;
-  caption?: string;
-}) {
-  const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const stroke = 5;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-
+/**
+ * The verdict, stated. It is the whole call — there is no figure behind it to
+ * reveal, so the badge carries the word in its own color and nothing else.
+ */
+export function VerdictBadge({ verdict }: { verdict: Verdict }) {
+  const color = VERDICT_COLOR[verdict];
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90">
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke="var(--seam)"
-            strokeWidth={stroke}
-          />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke={color}
-            strokeWidth={stroke}
-            strokeLinecap="butt"
-            strokeDasharray={`${(c * clamped) / 100} ${c}`}
-            style={{
-              transition: "stroke-dasharray 900ms cubic-bezier(0.16,1,0.3,1)",
-              filter: `drop-shadow(0 0 6px ${color})`,
-            }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span
-            className="mono font-bold leading-none"
-            style={{
-              fontSize: size * 0.32,
-              letterSpacing: "-0.02em",
-              color: "var(--ink)",
-            }}
-          >
-            {clamped}
-          </span>
-          <span
-            className="mono mt-1 text-[11px] uppercase tracking-[0.08em]"
-            style={{ color: "var(--ink-whisper)" }}
-          >
-            / 100
-          </span>
-        </div>
-      </div>
-      {caption ? (
-        <span className="mono text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color }}>
-          {caption}
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-export function MeterRow({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: string;
-}) {
-  const clamped = Math.max(0, Math.min(100, Math.round(value)));
-  return (
-    <div>
-      <div className="flex items-baseline justify-between">
-        <span className="label">{label}</span>
-        <span className="mono text-[13px] font-bold" style={{ color }}>
-          {clamped}
-        </span>
-      </div>
-      <div
-        className="mt-2 h-1.5 w-full overflow-hidden rounded-full"
-        style={{ background: "var(--seam)" }}
+    <div
+      className="flex shrink-0 items-center gap-3 rounded-full border px-5 py-2.5"
+      style={{ borderColor: color }}
+    >
+      <span
+        aria-hidden
+        className="h-2 w-2 shrink-0 rounded-full"
+        style={{ background: color, boxShadow: `0 0 8px ${color}` }}
+      />
+      <span
+        className="display text-[22px] font-medium leading-none"
+        style={{ color }}
       >
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${clamped}%`,
-            background: color,
-            boxShadow: `0 0 8px ${color}`,
-            transition: "width 900ms cubic-bezier(0.16,1,0.3,1)",
-          }}
-        />
-      </div>
+        {VERDICT_LABEL[verdict]}
+      </span>
     </div>
   );
 }
@@ -203,10 +122,16 @@ export function SignalCard({ signal }: { signal: DemandSignal }) {
   return (
     <article className="panel anim-rise p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-[14px] font-semibold" style={{ color: "var(--ink-dim)" }}>
+        <span
+          className="truncate text-[14px] font-semibold"
+          style={{ color: "var(--ink-dim)" }}
+        >
           @{post.authorUsername}
         </span>
-        <span className="mono shrink-0 text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--ink-whisper)" }}>
+        <span
+          className="mono shrink-0 text-[10px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-whisper)" }}
+        >
           {compactNumber(post.metrics.likes)} likes
         </span>
       </div>

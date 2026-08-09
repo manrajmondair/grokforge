@@ -9,6 +9,8 @@ import type {
 import { fetchPost, searchDemand } from "@forge/x";
 
 import { callGrokJson } from "./grok";
+import { interpretRequest, routeSummary } from "./interpret";
+import type { RoutingDecision } from "./interpret";
 import {
   asBag,
   asText,
@@ -28,6 +30,9 @@ import {
 } from "./prompts";
 
 export { callGrokJson, extractJsonObject } from "./grok";
+export { forkSpec } from "./fork";
+export { interpretRequest, routeLabel, routeSummary } from "./interpret";
+export type { Capability, RoutingDecision } from "./interpret";
 
 /** X search is rate limited hard, so only the two best queries are ever run. */
 const MAX_SEARCHES = 3;
@@ -39,6 +44,11 @@ type Emit = (event: ForgeEvent) => void;
 
 function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** The verdict is the whole readout, so it reads as a sentence, not a shout. */
+function sentenceCase(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 async function collectCandidates(
@@ -112,6 +122,7 @@ async function selectSignals(
 export async function runForge(
   urlOrId: string,
   emit: (e: ForgeEvent) => void,
+  opts?: { instruction?: string | null },
 ): Promise<ForgeRunResult> {
   try {
     // ---------- 1. fetch the source post ----------
@@ -147,10 +158,34 @@ export async function runForge(
       post,
     );
 
+    // What the summons wants decides the artifact, and the tagger's own words
+    // outrank anything inferred from the post. Routing is folded into this
+    // stage rather than given its own: it answers the same question the
+    // extraction does — what is being asked for.
+    const instruction = opts?.instruction?.trim() ? opts.instruction.trim() : null;
+    let route: RoutingDecision;
+    try {
+      route = await interpretRequest(post, extraction, instruction);
+    } catch {
+      // interpretRequest already heals its own failures; this is the last
+      // guard, and the prototype is the capability that can carry any idea.
+      route = {
+        capability: "software-prototype",
+        reason: "Routing fell through, so the working prototype carries it",
+      };
+    }
+    extraction.capability = route.capability;
+    extraction.instruction = instruction;
+    // The build dispatch reads capability first, but the dossier's own branch
+    // keys off the category — so a hardware route has to read as hardware.
+    // The reverse case is deliberately left alone: a physical idea routed to a
+    // film is still a physical idea, and downstream prompts should say so.
+    if (route.capability === "hardware-dossier") extraction.category = "hardware";
+
     emit({
       stage: "extract_idea",
       status: "complete",
-      message: `Idea: ${extraction.idea}`,
+      message: `Idea: ${extraction.idea} · Route: ${routeSummary(route)}`,
       data: extraction,
     });
 
@@ -188,7 +223,7 @@ export async function runForge(
     emit({
       stage: "validate",
       status: "start",
-      message: "Scoring demand, feasibility, and risk…",
+      message: "Weighing demand, feasibility, and risk…",
     });
 
     const validation: ValidationReport = normalizeValidation(
@@ -204,7 +239,7 @@ export async function runForge(
     emit({
       stage: "validate",
       status: "complete",
-      message: `Verdict: ${validation.verdict.toUpperCase()} — ${validation.score}/100 (demand ${validation.demand.score}, feasibility ${validation.feasibility.score}).`,
+      message: `Verdict: ${sentenceCase(validation.verdict)}.`,
       data: validation,
     });
 

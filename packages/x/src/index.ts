@@ -11,6 +11,7 @@ export { DEMO_POSTS };
 export type { XPost };
 export { searchMentions, type XMention } from "./mentions";
 export { postReply, postingConfigured, type PostReplyResult } from "./post";
+export { uploadVideo, type UploadPhase, type UploadVideoResult } from "./media";
 
 const API_BASE = "https://api.x.com/2";
 const TWEET_FIELDS = "public_metrics,created_at";

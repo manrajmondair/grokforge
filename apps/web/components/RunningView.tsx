@@ -4,13 +4,10 @@ import { useEffect, useRef } from "react";
 import { STAGES } from "./stages";
 import type { ForgeRunState } from "./useForgeRun";
 import {
-  MeterRow,
   PostCard,
-  ScoreDial,
   SectionHeading,
   SignalCard,
-  VERDICT_COLOR,
-  VERDICT_LABEL,
+  VerdictBadge,
 } from "./parts";
 
 function clock(at: number, base: number | null): string {
@@ -66,10 +63,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                 <li key={stage.id} className="relative pb-6 pl-5">
                   <span
                     className="absolute bottom-0 left-0 top-0 w-[2px] rounded-full"
-                    style={{
-                      background: rule,
-                      boxShadow: "none",
-                    }}
+                    style={{ background: rule }}
                   />
 
                   <div className="min-w-0">
@@ -142,13 +136,19 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                 <dl className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <dt className="label">Problem</dt>
-                    <dd className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
+                    <dd
+                      className="mt-1.5 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
                       {state.extraction.problem}
                     </dd>
                   </div>
                   <div>
                     <dt className="label">Target user</dt>
-                    <dd className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
+                    <dd
+                      className="mt-1.5 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
                       {state.extraction.targetUser}
                     </dd>
                   </div>
@@ -156,7 +156,14 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                 {state.extraction.searchQueries?.length ? (
                   <div className="mt-5 flex flex-wrap gap-2">
                     {state.extraction.searchQueries.map((q) => (
-                      <span key={q} className="mono rounded-full px-3 py-1 text-[12px]" style={{ background: "var(--seam)", color: "var(--ink-dim)" }}>
+                      <span
+                        key={q}
+                        className="mono rounded-full px-3 py-1 text-[12px]"
+                        style={{
+                          background: "var(--seam)",
+                          color: "var(--ink-dim)",
+                        }}
+                      >
                         {q}
                       </span>
                     ))}
@@ -183,15 +190,26 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             <section className="anim-rise">
               <SectionHeading code="04">Validation</SectionHeading>
               <div className="panel mt-4 flex flex-wrap items-center gap-8 p-6">
-                <ScoreDial
-                  score={validation.score}
-                  color={VERDICT_COLOR[validation.verdict]}
-                  size={112}
-                  caption={VERDICT_LABEL[validation.verdict]}
-                />
-                <div className="min-w-[220px] flex-1 space-y-5">
-                  <MeterRow label="Demand" value={validation.demand.score} color="var(--signal)" />
-                  <MeterRow label="Feasibility" value={validation.feasibility.score} color="var(--signal)" />
+                <VerdictBadge verdict={validation.verdict} />
+                <div className="min-w-[220px] flex-1 space-y-4">
+                  <div>
+                    <span className="label">Demand</span>
+                    <p
+                      className="mt-1.5 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
+                      {validation.demand.summary}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="label">Feasibility</span>
+                    <p
+                      className="mt-1.5 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
+                      {validation.feasibility.summary}
+                    </p>
+                  </div>
                 </div>
               </div>
             </section>
@@ -206,13 +224,19 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             >
               {state.feed.length === 0 ? (
                 <p className="mono text-[12px]" style={{ color: "var(--ink-dim)" }}>
-                  Awaiting first telemetry<span className="anim-blink" style={{ color: "var(--ink-dim)" }}>_</span>
+                  Awaiting first telemetry
+                  <span className="anim-blink" style={{ color: "var(--ink-dim)" }}>
+                    _
+                  </span>
                 </p>
               ) : (
                 <ul className="space-y-2">
                   {state.feed.map((line) => (
                     <li key={line.key} className="mono flex gap-3 text-[12px]">
-                      <span className="shrink-0" style={{ color: "var(--ink-whisper)" }}>
+                      <span
+                        className="shrink-0"
+                        style={{ color: "var(--ink-whisper)" }}
+                      >
                         {clock(line.at, state.startedAt)}
                       </span>
                       <span
