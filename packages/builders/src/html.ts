@@ -47,14 +47,18 @@ function isExternal(url: string): boolean {
 }
 
 /**
+ * Generated markup that leans on utility classes needs the Tailwind runtime.
+ * The runtime is NOT inlined here — storing 400KB+ inside every artifact is
+ * pure duplication. The web layer injects it at render time instead; this
+ * pattern is exported so both sides share one definition of "needs utilities".
+ */
+export const UTILITY_CLASS_PATTERN =
+  /class="[^"]*\b(?:flex|grid|h-screen|px-\d|py-\d|rounded-|bg-(?:slate|gray|zinc|white|black|\[)|text-(?:xl|2xl|3xl|sm|xs|\[))/;
+
+/**
  * Strip the tags that would otherwise make a network request. The iframe is
  * sandboxed without network access, so any survivor renders as a broken asset.
  */
-import { TAILWIND_RUNTIME_JS } from "./tailwind-runtime";
-
-/** Generated markup that leans on utility classes needs the runtime inlined. */
-const UTILITY_CLASS = /class="[^"]*\b(?:flex|grid|h-screen|px-\d|py-\d|rounded-|bg-(?:slate|gray|zinc|white|black|\[)|text-(?:xl|2xl|3xl|sm|xs|\[))/;
-
 export function stripExternalRequests(html: string): string {
   let out = html;
 
@@ -80,10 +84,6 @@ export function stripExternalRequests(html: string): string {
     /<img\b[^>]*\bsrc\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>/gi,
     (match, _q, dq, sq, bare) => (isExternal(dq ?? sq ?? bare ?? "") ? "" : match),
   );
-
-  if (UTILITY_CLASS.test(out)) {
-    out = injectHead(out, `<script>${TAILWIND_RUNTIME_JS}</script>`);
-  }
 
   return injectRuntimeGuards(out);
 }

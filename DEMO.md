@@ -158,9 +158,9 @@ exact same pipeline at live pacing — identical console, identical stage rail,
 identical result. No X call, no model call, no wifi dependency.
 
 What the replay produces, so you can narrate it from memory: 18 candidates and
-zero kept, **risky at 35/100** (demand 25, feasibility 65), five named risks led
+zero kept, **risky at 35/100** (demand 20, feasibility 65), five named risks led
 by the sarcasm risk, spec **FlockMap — "Track neighborhood Flock cameras"**, a
-44,059-byte prototype, and a 274-character reply. The script above is written
+49,727-byte prototype, and a 237-character reply. The script above is written
 against exactly these numbers.
 
 - Only that card replays. The other three always run live.

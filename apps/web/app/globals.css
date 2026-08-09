@@ -2,15 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Universal Sans — licensed faces served from /fonts (kept out of the repo). */
+@font-face {
+  font-family: universalSans;
+  src: url("/fonts/us-text-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: universalSans;
+  src: url("/fonts/us-text-550.woff2") format("woff2");
+  font-weight: 550;
+  font-display: swap;
+}
+@font-face {
+  font-family: universalSansDisplay;
+  src: url("/fonts/us-display-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: universalSansDisplay;
+  src: url("/fonts/us-display-550.woff2") format("woff2");
+  font-weight: 550;
+  font-display: swap;
+}
+
 :root {
   --void: #0a0a0a;
   --carbon: #141414;
   --panel: #1a1a1a;
   --seam: rgba(255, 255, 255, 0.06);
   --seam-lit: rgba(255, 255, 255, 0.14);
+  --line: #1f2228;
   --ink: #ffffff;
   --ink-dim: rgba(255, 255, 255, 0.5);
   --ink-faint: rgba(255, 255, 255, 0.4);
+  --ink-whisper: rgba(255, 255, 255, 0.25);
   --signal: #ffffff;
   --signal-soft: rgba(255, 255, 255, 0.12);
   --go: #4ade80;
@@ -26,8 +54,8 @@ html {
 body {
   background-color: var(--void);
   color: var(--ink);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Helvetica, Arial, sans-serif;
+  font-family: universalSans, var(--font-sans), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
@@ -45,7 +73,7 @@ body {
   }
 
   .display {
-    font-family: var(--font-sans), -apple-system, sans-serif;
+    font-family: universalSansDisplay, var(--font-sans), -apple-system, sans-serif;
     font-weight: 500;
     letter-spacing: -0.025em;
   }

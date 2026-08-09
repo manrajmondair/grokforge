@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PrototypeArtifact } from "@forge/artifact-schema";
+import { withPrototypeRuntime } from "@/lib/proto-runtime";
 
 type Device = "desktop" | "phone";
 
@@ -15,6 +16,13 @@ export function PrototypeFrame({
   const [device, setDevice] = useState<Device>("desktop");
   const blobRef = useRef<string | null>(null);
 
+  // The stored document omits the Tailwind runtime; splice it back in once
+  // per document rather than on every render.
+  const renderable = useMemo(
+    () => withPrototypeRuntime(prototype.html),
+    [prototype.html],
+  );
+
   useEffect(
     () => () => {
       if (blobRef.current) URL.revokeObjectURL(blobRef.current);
@@ -25,11 +33,11 @@ export function PrototypeFrame({
   const makeBlobUrl = useCallback(() => {
     if (blobRef.current) URL.revokeObjectURL(blobRef.current);
     const url = URL.createObjectURL(
-      new Blob([prototype.html], { type: "text/html;charset=utf-8" }),
+      new Blob([renderable], { type: "text/html;charset=utf-8" }),
     );
     blobRef.current = url;
     return url;
-  }, [prototype.html]);
+  }, [renderable]);
 
   function openFullScreen() {
     window.open(makeBlobUrl(), "_blank", "noopener,noreferrer");
@@ -135,7 +143,7 @@ export function PrototypeFrame({
         >
           <iframe
             title={`${title} prototype`}
-            srcDoc={prototype.html}
+            srcDoc={renderable}
             sandbox="allow-scripts"
             className="block border-0 bg-white transition-[width] duration-300"
             style={{

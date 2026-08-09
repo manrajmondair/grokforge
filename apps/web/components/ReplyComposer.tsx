@@ -49,10 +49,10 @@ export function ReplyComposer({
         <div className="flex gap-3 pb-4">
           <div className="flex flex-col items-center">
             <span
-              className="mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
               style={{
                 background: "var(--panel)",
-                border: "1px solid var(--seam-lit)",
+                border: "1px solid var(--seam)",
                 color: "var(--ink-faint)",
               }}
             >
@@ -65,10 +65,10 @@ export function ReplyComposer({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[13px] font-semibold" style={{ color: "var(--ink-dim)" }}>
+              <span className="text-[14px] font-medium" style={{ color: "var(--ink-dim)" }}>
                 {post.authorName}
               </span>
-              <span className="mono text-[12px]" style={{ color: "var(--ink-faint)" }}>
+              <span className="text-[14px]" style={{ color: "var(--ink-faint)" }}>
                 @{post.authorUsername}
               </span>
             </div>
@@ -84,8 +84,8 @@ export function ReplyComposer({
 
       <div className="flex gap-3">
         <span
-          className="mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
-          style={{ background: "var(--signal)", color: "#0a0a0a" }}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
+          style={{ background: "var(--ink)", color: "#0a0a0a" }}
         >
           GF
         </span>
@@ -132,9 +132,9 @@ export function ReplyComposer({
         <button
           type="button"
           onClick={copy}
-          className="rounded-full px-5 py-2 text-[14px] font-medium transition-opacity hover:opacity-85 disabled:opacity-40"
+          className="inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-medium transition-opacity hover:opacity-85 disabled:opacity-40"
           disabled={text.trim().length === 0}
-          style={{ background: "var(--ink)", color: "#000000" }}
+          style={{ background: "var(--ink)", color: "#0a0a0a" }}
         >
           {copied ? "Copied" : "Copy reply"}
         </button>

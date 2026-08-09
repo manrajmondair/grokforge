@@ -31,17 +31,17 @@ export function RunningView({ state }: { state: ForgeRunState }) {
   const { validation } = state;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pb-24 pt-14">
+    <div className="mx-auto w-full max-w-6xl px-6 pb-24 pt-24">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span
-            className="anim-pulse inline-block h-2.5 w-2.5 rounded-full"
-            style={{ background: "var(--signal)" }}
+            className="anim-pulse inline-block h-2 w-2 rounded-full"
+            style={{ background: "var(--ink)" }}
           />
           <span className="label">Forge running</span>
         </div>
         <span
-          className="mono truncate text-[11px]"
+          className="mono truncate text-[12px]"
           style={{ color: "var(--ink-faint)" }}
         >
           {state.submittedUrl}
@@ -53,49 +53,31 @@ export function RunningView({ state }: { state: ForgeRunState }) {
         <div>
           <SectionHeading>Pipeline</SectionHeading>
           <ol className="mt-6">
-            {STAGES.map((stage, i) => {
+            {STAGES.map((stage) => {
               const s = state.stages[stage.id];
-              const color =
-                s === "complete"
-                  ? "var(--go)"
-                  : s === "active"
-                    ? "var(--signal)"
-                    : "var(--seam-lit)";
-              const last = i === STAGES.length - 1;
+              const rule =
+                s === "active"
+                  ? "var(--ink)"
+                  : s === "complete"
+                    ? "var(--seam-lit)"
+                    : "var(--seam)";
               return (
-                <li key={stage.id} className="relative flex gap-4 pb-6">
-                  {!last ? (
-                    <span
-                      className="absolute left-[7px] top-5 bottom-0 w-px"
-                      style={{
-                        background:
-                          s === "complete" ? "var(--go)" : "var(--seam)",
-                        opacity: s === "complete" ? 0.45 : 1,
-                      }}
-                    />
-                  ) : null}
-
+                <li key={stage.id} className="relative pb-6 pl-5">
                   <span
-                    className={`relative mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2 ${
-                      s === "active" ? "anim-pulse" : ""
-                    }`}
-                    style={{
-                      borderColor: color,
-                      background:
-                        s === "complete" ? "var(--go)" : "var(--void)",
-                    }}
+                    className="absolute bottom-0 left-0 top-0 w-[2px] rounded-full"
+                    style={{ background: rule }}
                   />
 
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0">
                     <div className="flex items-baseline gap-2">
                       <span
-                        className="mono text-[10px]"
-                        style={{ color: "var(--ink-faint)" }}
+                        className="mono text-[11px]"
+                        style={{ color: "rgba(255,255,255,0.25)" }}
                       >
                         {stage.code}
                       </span>
                       <span
-                        className="text-[14px] font-semibold"
+                        className="text-[15px] font-medium"
                         style={{
                           color:
                             s === "pending" ? "var(--ink-faint)" : "var(--ink)",
@@ -105,26 +87,28 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                       </span>
                       {s === "complete" ? (
                         <span
-                          className="mono ml-auto text-[10px]"
+                          className="ml-auto text-[13px] font-medium"
                           style={{ color: "var(--go)" }}
                         >
-                          OK
+                          Done
                         </span>
                       ) : null}
                     </div>
                     <p
-                      className="mt-1 text-[12px] leading-snug"
+                      className="mt-1 text-[13px] leading-snug"
                       style={{
                         color:
-                          s === "pending" ? "var(--seam-lit)" : "var(--ink-faint)",
+                          s === "pending"
+                            ? "rgba(255,255,255,0.25)"
+                            : "var(--ink-faint)",
                       }}
                     >
                       {stage.blurb}
                     </p>
                     {s === "active" ? (
                       <div
-                        className="sweep mt-3 h-[2px] w-full"
-                        style={{ background: "var(--seam)" }}
+                        className="sweep mt-3 h-[2px] w-full rounded-full"
+                        style={{ background: "rgba(255,255,255,0.08)" }}
                       />
                     ) : null}
                   </div>
@@ -149,7 +133,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             <section className="anim-rise">
               <SectionHeading code="02">Extracted idea</SectionHeading>
               <div className="panel mt-4 p-5">
-                <p className="text-[17px] font-semibold leading-snug text-balance">
+                <p className="text-balance text-[20px] font-medium leading-snug tracking-[-0.01em]">
                   {state.extraction.idea}
                 </p>
                 <div className="rule my-4" />
@@ -178,10 +162,10 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     {state.extraction.searchQueries.map((q) => (
                       <span
                         key={q}
-                        className="mono rounded-full px-2.5 py-1.5 text-[11px]"
+                        className="mono rounded-full px-3 py-1 text-[12px]"
                         style={{
-                          background: "var(--signal-soft)",
-                          color: "var(--signal)",
+                          background: "rgba(255,255,255,0.06)",
+                          color: "var(--ink-dim)",
                         }}
                       >
                         {q}
@@ -248,7 +232,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     <li key={line.key} className="mono flex gap-3 text-[12px]">
                       <span
                         className="shrink-0"
-                        style={{ color: "var(--seam-lit)" }}
+                        style={{ color: "rgba(255,255,255,0.25)" }}
                       >
                         {clock(line.at, state.startedAt)}
                       </span>

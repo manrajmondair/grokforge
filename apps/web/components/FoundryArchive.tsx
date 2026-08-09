@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FOUNDRY, type FoundryEntry } from "@/lib/foundry";
+import { withPrototypeRuntime } from "@/lib/proto-runtime";
 
 const VERDICT_DOT: Record<FoundryEntry["verdict"], string> = {
   build: "var(--go)",
@@ -82,6 +83,14 @@ export function FoundryArchive() {
   const [open, setOpen] = useState<FoundryEntry | null>(null);
 
   const close = useCallback(() => setOpen(null), []);
+
+  // Archived documents omit the Tailwind runtime; splice it back in for the
+  // one entry actually being previewed.
+  const openHtml = useMemo(
+    () =>
+      open?.prototypeHtml ? withPrototypeRuntime(open.prototypeHtml) : undefined,
+    [open],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -173,7 +182,7 @@ export function FoundryArchive() {
 
             <div className="min-h-0 flex-1">
               <iframe
-                srcDoc={open.prototypeHtml}
+                srcDoc={openHtml}
                 sandbox="allow-scripts"
                 className="h-full w-full rounded-b-[16px] bg-white"
                 title={open.name}
