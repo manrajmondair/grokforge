@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BuildGraphSection } from "@/components/BuildGraph";
+import { HandoffPanel } from "@/components/HandoffPanel";
 import { loadRun } from "@/lib/runstore";
 import { stripScores } from "@/lib/scrub-scores";
 import { RunFilm } from "../RunFilm";
@@ -156,6 +157,12 @@ export default async function RunPage({
           </div>
         </section>
       )}
+
+      <HandoffPanel
+        name={spec?.name ?? extraction?.idea ?? "Forge build"}
+        prototype={prototype}
+        mediaUrl={media?.kind === "video" ? media.url : null}
+      />
 
       {/* ---- analysis ---- */}
       <section className="mt-16 grid gap-10 lg:grid-cols-2">
