@@ -61,20 +61,12 @@ function EntryBody({ entry }: { entry: FoundryEntry }) {
         <VerdictChip verdict={entry.verdict} />
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between gap-3">
-        <span
-          className="truncate text-[13px]"
-          style={{ color: "var(--ink-faint)" }}
-        >
-          @{entry.post.authorUsername}
-        </span>
-        <span
-          className="shrink-0 text-[13px]"
-          style={{ color: "var(--ink-faint)" }}
-        >
-          {Math.max(0, Math.min(100, Math.round(entry.score)))}/100
-        </span>
-      </div>
+      <p
+        className="mt-4 truncate text-[13px]"
+        style={{ color: "var(--ink-faint)" }}
+      >
+        @{entry.post.authorUsername}
+      </p>
     </>
   );
 }

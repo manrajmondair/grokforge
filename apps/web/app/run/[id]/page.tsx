@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BuildGraphSection } from "@/components/BuildGraph";
 import { loadRun } from "@/lib/runstore";
+import { RunFilm } from "../RunFilm";
 import { RunPrototype } from "../RunPrototype";
 import {
-  MeterRow,
   PostCard,
-  ScoreDial,
   SectionHeading,
   VERDICT_COLOR,
   VERDICT_LABEL,
@@ -55,7 +55,7 @@ export default async function RunPage({
   const run = await getRun(id);
   if (!run) notFound();
 
-  const { post, extraction, validation, spec, prototype, reply, heroImage } = run;
+  const { post, extraction, validation, spec, prototype, reply, heroImage, media } = run;
   const accent = VERDICT_COLOR[validation.verdict];
   const skipped = validation.verdict === "skip";
 
@@ -82,7 +82,6 @@ export default async function RunPage({
       >
         <div className="h-[3px] w-full" style={{ background: accent }} />
         <div className="flex flex-wrap items-center gap-10 p-8">
-          <ScoreDial score={validation.score} color={accent} size={140} />
           <div className="min-w-[260px] flex-1">
             <h1
               className="display text-[clamp(2.25rem,5vw,3.75rem)] font-medium leading-[1.0]"
@@ -130,8 +129,19 @@ export default async function RunPage({
         </div>
       </section>
 
-      {/* ---- prototype ---- */}
-      {prototype ? (
+      {/* ---- deliverable ---- */}
+      {media?.kind === "video" && media.url ? (
+        <section className="anim-rise mt-16">
+          <SectionHeading code="06">The concept film</SectionHeading>
+          <div className="mt-5">
+            <RunFilm
+              url={media.url}
+              title={spec?.name ?? extraction?.idea ?? "Concept film"}
+              durationSec={media.durationSec ?? null}
+            />
+          </div>
+        </section>
+      ) : prototype ? (
         <section className="anim-rise mt-16">
           <SectionHeading code="06">The prototype</SectionHeading>
           <div className="mt-5">
@@ -159,15 +169,7 @@ export default async function RunPage({
         <div>
           <SectionHeading code="04">Demand</SectionHeading>
           <div className="panel mt-4 p-6">
-            <MeterRow
-              label="Demand score"
-              value={validation.demand.score}
-              color={accent}
-            />
-            <p
-              className="mt-5 text-[14px] leading-relaxed"
-              style={{ color: "var(--ink-dim)" }}
-            >
+            <p className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.demand.summary}
             </p>
           </div>
@@ -176,16 +178,21 @@ export default async function RunPage({
         <div>
           <SectionHeading code="04">Feasibility</SectionHeading>
           <div className="panel mt-4 p-6">
-            <MeterRow
-              label="Feasibility score"
-              value={validation.feasibility.score}
-              color={accent}
-            />
-            <p
-              className="mt-5 text-[14px] leading-relaxed"
-              style={{ color: "var(--ink-dim)" }}
-            >
+            <p className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.feasibility.summary}
+            </p>
+            <p className="mt-4 text-[13px]" style={{ color: "var(--ink-faint)" }}>
+              Weekend buildable:{" "}
+              <span
+                className="font-medium"
+                style={{
+                  color: validation.feasibility.weekendBuildable
+                    ? "var(--go)"
+                    : "var(--hold)",
+                }}
+              >
+                {validation.feasibility.weekendBuildable ? "Yes" : "No"}
+              </span>
             </p>
           </div>
         </div>
@@ -225,6 +232,8 @@ export default async function RunPage({
           </a>
         ) : null}
       </section>
+
+      <BuildGraphSection result={run} shareId={id} />
     </div>
   );
 }

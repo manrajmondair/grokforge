@@ -6,11 +6,11 @@ nothing but a keystroke.
 
 Spoken lines are quoted. Everything else is stage direction.
 
-**On numbers:** the script quotes the figures from the captured run (risky,
-35/100, 18 candidates, zero kept). A live run re-reasons from scratch and can
-land anywhere — different score, different risks, possibly a build verdict. The
-*shape* is stable, the digits aren't. Read whatever is on screen; never say a
-number before it prints. Both branches are scripted at 0:50 and 1:05.
+**On what it says:** the script quotes the captured run (risky, 18 candidates,
+zero kept). A live run re-reasons from scratch and can land anywhere — a
+different read, different risks, possibly a build verdict. The *shape* is
+stable, the wording isn't. Read whatever is on screen; never say a verdict
+before it prints. Both branches are scripted at 0:50 and 1:05.
 
 ---
 
@@ -80,13 +80,13 @@ survive. Do not treat it as a miss. It is the best moment in the demo:
 
 ## 1:05 — Validate
 
-On the flock post this comes back **risky, 35 out of 100 — demand 20,
-feasibility 65.** Say the split, it does the work for you:
+On the flock post this comes back **risky**, with the demand read and the
+feasibility read side by side. Say the split, it does the work for you:
 
-> "Risky. Thirty-five out of a hundred. Feasibility sixty-five — this is
-> completely buildable in a weekend. Demand twenty — almost nobody is
-> asking for it. It just told me the honest thing: you *can* build this, and
-> you probably shouldn't."
+> "Risky. Feasibility says this is completely buildable in a weekend. Demand
+> says one sarcastic tweet and nothing else — almost nobody is asking for it.
+> It just told me the honest thing: you *can* build this, and you probably
+> shouldn't."
 
 Then the line that wins the room:
 
@@ -118,8 +118,8 @@ drop the first sentence and go straight to the spec line.)
 
 ## 2:00 — The reveal
 
-Scroll to the verdict block. Two seconds on the score meters and the risk list —
-don't read them, let them be seen.
+Scroll to the verdict block. Two seconds on the demand and feasibility reads and
+the risk list — don't read them, let them be seen.
 
 Then the prototype in the iframe. **Type into the sidebar search.** The report
 list filters as you type, live, in the page. The filter tabs above it work too.
@@ -153,10 +153,10 @@ seconds in the demo:
 > "*'@AtRealBen I built FlockMap an interactive map for Austin showing Flock
 > cameras with photos notes and dates. Sidebar to search reports. Add by
 > dropping pins on the map. Your post seems sarcastic with the emoji so this is
-> risky at 35/100.'*
+> risky.'*
 >
 > It built the thing, and then told the guy to his face that his own post reads
-> as sarcasm and the idea scores thirty-five. Nothing else does that. Everything
+> as sarcasm and the idea is a risky bet. Nothing else does that. Everything
 > else is incentivized to tell you your idea is great."
 
 Land it:
@@ -193,8 +193,8 @@ reply box, nothing else. Point at the mention while you say this.
 > mentioned on, runs everything you just watched, and comes back with the
 > verdict and the working thing."
 
-Hit **Reply**. The forged reply threads in under the post — verdict, score, and
-the prototype as a link card. Click the card, let the prototype fill the screen
+Hit **Reply**. The forged reply threads in under the post — the verdict and the
+prototype as a link card. Click the card, let the prototype fill the screen
 for two seconds, then Escape out.
 
 **Which rows do what — this matters for the timing.** The top four rows are
@@ -259,10 +259,10 @@ exact same pipeline at live pacing — identical console, identical stage rail,
 identical result. No X call, no model call, no wifi dependency.
 
 What the replay produces, so you can narrate it from memory: 18 candidates and
-zero kept, **risky at 35/100** (demand 20, feasibility 65), five named risks led
-by the sarcasm risk, spec **FlockMap — "Report and map Flock cameras in
-Austin"**, a prototype the console reports at 49,727 bytes, and a 237-character
-reply. The script above is written against exactly these numbers.
+zero kept, a **risky** verdict on thin demand and solid feasibility, five named
+risks led by the sarcasm risk, spec **FlockMap — "Report and map Flock cameras
+in Austin"**, a prototype the console reports at 49,727 bytes, and a
+227-character reply. The script above is written against exactly this run.
 
 - Only that card replays. The other three always run live.
 - Use it if wifi is bad, if X rate-limits, or if a live run throws an error line.
@@ -304,18 +304,19 @@ top row → **Shift+Reply**.
 **3 — Foundry gallery.** `/` → scroll past the specimen cards to **From the
 foundry** → click a card → the prototype opens full-bleed → **Escape** or
 **Close** to exit. Twelve captured runs, eleven with prototypes; the one without
-(the ad-aggregator, scored 25) sits there unclickable reading "No prototype —
-skipped", because that verdict was skip. That card is its own demo moment, not a
-gap. Click **Sideboard** or
-**Vestflow** — both are fully self-contained and run end to end. Avoid FlockMap
-(dead map panel) and CanvasLog (its images were stripped).
+(the ad-aggregator) sits there unclickable reading "No prototype — skipped",
+because that verdict was skip. That card is its own demo moment, not a gap.
+Click **Sideboard** or **Vestflow** — both are fully self-contained and run end
+to end. Avoid FlockMap (dead map panel) and CanvasLog (its images were
+stripped).
 
 **4 — `/run/<id>` permalink.** A finished run with a prototype is archived
 automatically, and the result header grows a **Copy share link** pill next to
 Forge another. Take one before the demo (a Shift+click replay produces one too)
-and keep the URL in a note — the page renders verdict, dial, prototype, both
-meters, the reply and the source post, server-side, with no run required. If the
-pill never appears, blob storage is unconfigured; check `/api/health`.
+and keep the URL in a note — the page renders the verdict, the prototype, the
+demand and feasibility reads, the reply and the source post, server-side, with
+no run required. If the pill never appears, blob storage is unconfigured; check
+`/api/health`.
 
 **5 — Screenshots.** Last resort, and only for the beats above 2:40: the
 verdict block, the prototype, and the reply. The `/x` beat is static UI and
@@ -379,7 +380,7 @@ shared-counter version is in PRODUCTION.md.
 
 ## Pre-demo checklist
 
-- [ ] Open **https://grok-forge-omega.vercel.app** — hard refresh, one tab only
+- [ ] Open **https://forgegrok.vercel.app** — hard refresh, one tab only
 - [ ] Hit **/api/health** once: `env.xai`, `env.xBearer` and `env.blob` must all
       be `true`. That is the whole config check, it touches no network, and it
       never prints a secret — only whether one is present

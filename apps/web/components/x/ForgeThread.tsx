@@ -9,6 +9,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Action, ForgeAvatar, RichText } from "./bits";
+import { CommunityRoadmap } from "./CommunityRoadmap";
 import { ForkComposer } from "./ForkComposer";
 import { RunStrip } from "./RunStrip";
 import {
@@ -26,7 +27,6 @@ import {
   VERDICT_COLOR,
   VERDICT_WORD,
   X,
-  clampScore,
   xCount,
   type ForgeReply,
 } from "./x-data";
@@ -107,13 +107,15 @@ export function ForgeThread({
 }: ForgeThreadProps) {
   const [forkOpen, setForkOpen] = useState(false);
   const [focusKey, setFocusKey] = useState(0);
+  /** a community request routed into the composer; "" for a fork typed from scratch */
+  const [forkSeed, setForkSeed] = useState("");
 
-  const score = clampScore(reply.score);
   const tone = VERDICT_COLOR[reply.verdict];
   const likes = 120 + (seed % 900);
   const forkable = canFork && reply.hasPrototype;
 
   function openFork() {
+    setForkSeed("");
     setForkOpen(true);
     setFocusKey((n) => n + 1);
   }
@@ -158,8 +160,7 @@ export function ForgeThread({
               Verdict:{" "}
               <span className="font-bold" style={{ color: tone }}>
                 {VERDICT_WORD[reply.verdict]}
-              </span>{" "}
-              {score}/100
+              </span>
             </span>
           </p>
 
@@ -239,6 +240,19 @@ export function ForgeThread({
             </button>
           ) : null}
 
+          {/* The thread under the source post, read as a roadmap. Picking a
+              request opens the fork composer with it already typed. */}
+          {forkable && reply.post ? (
+            <CommunityRoadmap
+              postId={reply.post.id}
+              onForkRequest={(title) => {
+                setForkSeed(title);
+                setForkOpen(true);
+                setFocusKey((n) => n + 1);
+              }}
+            />
+          ) : null}
+
           <div className="mt-2 flex max-w-[460px] items-center justify-between">
             <Action
               icon={<IconReply />}
@@ -274,6 +288,7 @@ export function ForgeThread({
       {forkable && forkOpen ? (
         <ForkComposer
           name={reply.name}
+          seed={forkSeed}
           focusKey={focusKey}
           busy={forkBusy}
           onSubmit={submitFork}

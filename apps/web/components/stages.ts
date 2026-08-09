@@ -34,7 +34,7 @@ export const STAGES: StageMeta[] = [
     id: "validate",
     code: "04",
     title: "Validate",
-    blurb: "Score demand and feasibility, name the risks, call the verdict.",
+    blurb: "Weigh demand and feasibility, name the risks, call the verdict.",
   },
   {
     id: "build_spec",

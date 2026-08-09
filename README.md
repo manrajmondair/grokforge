@@ -4,7 +4,7 @@ Paste a "someone should build this" post from X. Get back a verdict backed by
 live demand evidence, and a working prototype of the idea — in about ninety
 seconds.
 
-Live: **https://grok-forge-omega.vercel.app**
+Live: **https://forgegrok.vercel.app**
 
 ## The problem
 
@@ -42,7 +42,7 @@ live console.
       │                    everything that isn't genuine evidence and keeps at
       │                    most 8, each with a one-line reason it counts.
       ▼
- 04   validate             Grok scores demand and feasibility, names concrete
+ 04   validate             Grok weighs demand and feasibility, names concrete
       │                    failure modes, and calls a verdict.
       │
       ├──── skip ────────► run ends. No spec. No prototype. No reply.
@@ -82,7 +82,7 @@ up is real today; replying from the @grokforge account needs user-context OAuth
 on that account, which is the first integration step after this build. The X
 chrome is a faithful mock — everything running behind it is not.
 
-Route: **`/x`** — https://grok-forge-omega.vercel.app/x
+Route: **`/x`** — https://forgegrok.vercel.app/x
 
 ## The xAI stack
 
@@ -114,7 +114,7 @@ apps/web                        Next.js 15 App Router + Tailwind
                                 mentions rail
   components/Intake.tsx         URL input + curated live specimens
   components/ForgeConsole.tsx   stage rail + live activity feed
-  components/ResultView.tsx     verdict, meters, risks, prototype, reply
+  components/ResultView.tsx     verdict, analysis, risks, prototype, reply
   lib/rate-limit.ts             per-instance token buckets and build slots
   lib/runstore.ts               run archive on Vercel Blob, over the REST API
   lib/replay-flock.ts           captured production run, for offline replay
@@ -135,7 +135,7 @@ continues with the evidence it has. A failed codegen call keeps the verdict and
 spec intact and says so. Nothing takes the run down silently.
 
 Every run that produces a prototype is archived as it finishes and gets a
-permalink at **`/run/<id>`** — verdict, prototype, meters, reply and source
+permalink at **`/run/<id>`** — verdict, prototype, analysis, reply and source
 post, rendered server-side from the stored run, so a result outlives the tab it
 was forged in.
 

@@ -4,13 +4,10 @@ import { useEffect, useRef } from "react";
 import { STAGES } from "./stages";
 import type { ForgeRunState } from "./useForgeRun";
 import {
-  MeterRow,
   PostCard,
-  ScoreDial,
   SectionHeading,
   SignalCard,
-  VERDICT_COLOR,
-  VERDICT_LABEL,
+  VerdictBadge,
 } from "./parts";
 
 function clock(at: number, base: number | null): string {
@@ -194,23 +191,26 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             <section className="anim-rise">
               <SectionHeading code="04">Validation</SectionHeading>
               <div className="panel mt-4 flex flex-wrap items-center gap-8 p-6">
-                <ScoreDial
-                  score={validation.score}
-                  color={VERDICT_COLOR[validation.verdict]}
-                  size={112}
-                  caption={VERDICT_LABEL[validation.verdict]}
-                />
-                <div className="min-w-[220px] flex-1 space-y-5">
-                  <MeterRow
-                    label="Demand"
-                    value={validation.demand.score}
-                    color="var(--signal)"
-                  />
-                  <MeterRow
-                    label="Feasibility"
-                    value={validation.feasibility.score}
-                    color="var(--signal)"
-                  />
+                <VerdictBadge verdict={validation.verdict} />
+                <div className="min-w-[220px] flex-1 space-y-4">
+                  <div>
+                    <span className="label">Demand</span>
+                    <p
+                      className="mt-1.5 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
+                      {validation.demand.summary}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="label">Feasibility</span>
+                    <p
+                      className="mt-1.5 text-[13px] leading-relaxed"
+                      style={{ color: "var(--ink-dim)" }}
+                    >
+                      {validation.feasibility.summary}
+                    </p>
+                  </div>
                 </div>
               </div>
             </section>

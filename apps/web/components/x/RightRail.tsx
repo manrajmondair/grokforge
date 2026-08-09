@@ -5,14 +5,13 @@
 
 import MentionWatch, { type MentionWatchProps } from "./MentionWatch";
 import { IconSearch } from "./icons";
-import { VERDICT_COLOR, VERDICT_WORD, X, clampScore, type Verdict } from "./x-data";
+import { VERDICT_COLOR, VERDICT_WORD, X, type Verdict } from "./x-data";
 
 export interface TrendItem {
   postId: string;
   name: string;
   author: string;
   verdict: Verdict;
-  score: number;
 }
 
 interface RightRailProps {
@@ -81,9 +80,7 @@ export function RightRail({ watch, trends, onOpenTrend }: RightRailProps) {
                 className="h-1.5 w-1.5 rounded-full"
                 style={{ background: VERDICT_COLOR[trend.verdict] }}
               />
-              <span style={{ color: X.dim }}>
-                {VERDICT_WORD[trend.verdict]} {clampScore(trend.score)}/100
-              </span>
+              <span style={{ color: X.dim }}>{VERDICT_WORD[trend.verdict]}</span>
             </span>
           </button>
         ))}

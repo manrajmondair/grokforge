@@ -179,7 +179,6 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
           name: item.captured?.name ?? "",
           author: item.post.authorUsername,
           verdict: item.captured?.verdict ?? "risky",
-          score: item.captured?.score ?? 0,
         })),
     [timeline],
   );

@@ -3,8 +3,8 @@
 // DOCS. The build's own spec sheet, on the same panel chrome the prototype
 // viewer uses — X's black, X's hairlines, X's 15px body. Sections the run never
 // produced simply do not render: an archived capture kept its verdict and its
-// document, not the sub-scores behind them, and inventing those would be worse
-// than leaving them out.
+// document, not the reasoning behind them, and inventing that would be worse
+// than leaving it out.
 
 import { useEffect, type ReactNode } from "react";
 import { IconClose } from "./icons";
@@ -48,41 +48,18 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-function Meter({
-  label,
-  score,
-  summary,
-}: {
-  label: string;
-  score: number;
-  summary: string;
-}) {
+/** One axis of the read: what it is called, and the reasoning underneath it. */
+function Axis({ label, summary }: { label: string; summary: string }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="flex items-baseline gap-2">
-        <span className="text-[13px] leading-4" style={{ color: X.dim }}>
-          {label}
-        </span>
-        <span
-          className="text-[15px] font-bold leading-5 tabular-nums"
-          style={{ color: X.ink }}
-        >
-          {score}
-          <span style={{ color: X.dim }}>/100</span>
-        </span>
-      </p>
-      <span
-        aria-hidden
-        className="mt-1.5 block h-[3px] w-full overflow-hidden rounded-full"
-        style={{ background: X.border }}
+      <p
+        className="text-[13px] font-bold uppercase leading-4 tracking-[0.06em]"
+        style={{ color: X.dim }}
       >
-        <span
-          className="block h-full rounded-full"
-          style={{ width: `${score}%`, background: X.blue }}
-        />
-      </span>
+        {label}
+      </p>
       {summary ? (
-        <p className="mt-1.5 text-[13px] leading-4" style={{ color: X.dim }}>
+        <p className="mt-1 text-[15px] leading-5" style={{ color: X.ink }}>
           {summary}
         </p>
       ) : null}
@@ -160,23 +137,12 @@ export default function DocsOverlay({ doc, onClose }: DocsOverlayProps) {
               <span className="font-bold" style={{ color: tone }}>
                 {VERDICT_WORD[doc.verdict]}
               </span>
-              <span className="tabular-nums" style={{ color: X.dim }}>
-                {doc.score}/100 composite
-              </span>
             </p>
 
             {doc.demand && doc.feasibility ? (
               <div className="mt-3 flex flex-col gap-4 min-[420px]:flex-row min-[420px]:gap-5">
-                <Meter
-                  label="Demand"
-                  score={doc.demand.score}
-                  summary={doc.demand.summary}
-                />
-                <Meter
-                  label="Feasibility"
-                  score={doc.feasibility.score}
-                  summary={doc.feasibility.summary}
-                />
+                <Axis label="Demand" summary={doc.demand.summary} />
+                <Axis label="Feasibility" summary={doc.feasibility.summary} />
               </div>
             ) : null}
           </Section>

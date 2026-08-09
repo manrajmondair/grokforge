@@ -48,7 +48,7 @@ sampleData: ${original.sampleData}
 styleDirection: ${original.styleDirection}
 
 HOW V1 WAS REVIEWED
-verdict: ${validation.verdict} (${validation.score}/100)
+verdict: ${validation.verdict}
 narrowest version worth building: ${validation.mvpRecommendation}
 known risks: ${validation.risks.join("; ") || "none recorded"}
 

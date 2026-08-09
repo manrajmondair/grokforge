@@ -3,7 +3,7 @@
 // The Builds tab. X profiles list posts; a Forge profile lists what it shipped —
 // a two-up grid of every build with a working prototype behind it.
 
-import { VERDICT_COLOR, VERDICT_WORD, X, clampScore, type ForgeReply } from "./x-data";
+import { VERDICT_COLOR, VERDICT_WORD, X, type ForgeReply } from "./x-data";
 
 export interface BuildItem {
   /** the post this build was forged from — the grid's stable key */
@@ -75,9 +75,7 @@ export function BuildsView({ builds, onOpen }: BuildsViewProps) {
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ background: tone }}
                 />
-                <span style={{ color: X.dim }}>
-                  {VERDICT_WORD[reply.verdict]} {clampScore(reply.score)}/100
-                </span>
+                <span style={{ color: X.dim }}>{VERDICT_WORD[reply.verdict]}</span>
               </span>
               <span
                 className="mt-0.5 truncate text-[13px] leading-4"

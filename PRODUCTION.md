@@ -231,7 +231,7 @@ Production splits the two jobs the blob is currently doing:
 - **Object store** for the payloads — the run JSON and the prototype HTML,
   content-addressed, immutable.
 - **Postgres index** for everything you query:
-  `run_id, mention_id, conversation_id, author_id, verdict, score, created_at, duration_ms, stage_timings, token_cost_cents, artifact_url`.
+  `run_id, mention_id, conversation_id, author_id, verdict, created_at, duration_ms, stage_timings, token_cost_cents, artifact_url`.
   This one table is what makes quotas, mention idempotency, verdict-drift
   monitoring, and cost attribution single queries instead of scans.
 

@@ -19,6 +19,8 @@ const MAX_INSTRUCTION = 280;
 interface ForkComposerProps {
   /** the build being forked, named in the header */
   name: string;
+  /** prefill for the field — a community request arriving as an instruction */
+  seed?: string;
   /** changing this refocuses the field — the FORK chip re-aims an open composer */
   focusKey: number;
   busy: boolean;
@@ -28,6 +30,7 @@ interface ForkComposerProps {
 
 export function ForkComposer({
   name,
+  seed = "",
   focusKey,
   busy,
   onSubmit,
@@ -38,8 +41,11 @@ export function ForkComposer({
   const ready = text.trim().length >= MIN_INSTRUCTION && !busy;
 
   useEffect(() => {
+    // Only a seeded open writes the field; a fork opened from the chip leaves
+    // whatever was already typed alone.
+    if (seed) setText(seed.slice(0, MAX_INSTRUCTION));
     field.current?.focus({ preventScroll: true });
-  }, [focusKey]);
+  }, [focusKey, seed]);
 
   function submit() {
     if (!ready) return;

@@ -3,9 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ForgeRunState } from "./useForgeRun";
 import {
-  MeterRow,
   PostCard,
-  ScoreDial,
   SectionHeading,
   SignalCard,
   VERDICT_COLOR,
@@ -20,6 +18,7 @@ const PrototypeFrame = dynamic(
   { ssr: false },
 );
 import { ReplyComposer } from "./ReplyComposer";
+import { BuildGraphSection } from "./BuildGraph";
 
 const VERDICT_LINE: Record<string, string> = {
   build: "Demand is real and the build is tractable. Ship the narrow version.",
@@ -118,7 +117,6 @@ export function ResultView({
       >
         <div className="h-[3px] w-full" style={{ background: accent }} />
         <div className="flex flex-wrap items-center gap-10 p-8">
-          <ScoreDial score={validation.score} color={accent} size={140} />
           <div className="min-w-[260px] flex-1">
             <h2
               className="display text-[clamp(2.25rem,5vw,3.75rem)] font-medium leading-[1.0]"
@@ -204,11 +202,7 @@ export function ResultView({
         <div>
           <SectionHeading code="04">Demand</SectionHeading>
           <div className="panel mt-4 p-6">
-            <MeterRow label="Demand score" value={validation.demand.score} color={accent} />
-            <p
-              className="mt-5 text-[14px] leading-relaxed"
-              style={{ color: "var(--ink-dim)" }}
-            >
+            <p className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.demand.summary}
             </p>
           </div>
@@ -217,15 +211,7 @@ export function ResultView({
         <div>
           <SectionHeading code="04">Feasibility</SectionHeading>
           <div className="panel mt-4 p-6">
-            <MeterRow
-              label="Feasibility score"
-              value={validation.feasibility.score}
-              color={accent}
-            />
-            <p
-              className="mt-5 text-[14px] leading-relaxed"
-              style={{ color: "var(--ink-dim)" }}
-            >
+            <p className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.feasibility.summary}
             </p>
             <p className="mt-4 text-[13px]" style={{ color: "var(--ink-faint)" }}>
@@ -344,6 +330,8 @@ export function ResultView({
           </div>
         </section>
       ) : null}
+
+      <BuildGraphSection result={state.result ?? state} shareId={state.shareId} />
 
       {error ? (
         <p className="mono mt-12 text-[12px]" style={{ color: "var(--abort)" }}>

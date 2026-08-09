@@ -66,6 +66,7 @@ export const VERDICT_COLOR: Record<Verdict, string> = {
 export interface ForgeReply {
   replyText: string;
   verdict: Verdict;
+  /** carried for the contract only — the surface renders the verdict, never a number */
   score: number;
   name: string;
   tagline: string;
@@ -318,9 +319,10 @@ export function specFor(reply: ForgeReply): BuildSpec {
 
 function validationFor(reply: ForgeReply): ValidationReport {
   if (reply.validation) return reply.validation;
-  // An archived run kept one composite score. The panel gates its demand and
-  // feasibility readouts on `reply.validation`, so these stand-ins are only ever
-  // read by the fork route, which wants a well-formed report, not a precise one.
+  // Nothing reads these numbers — they are contract fields the report has to
+  // carry. The panel gates its demand and feasibility readouts on
+  // `reply.validation`, so this stand-in is only ever read by the fork route,
+  // which wants a well-formed report, not a precise one.
   return {
     verdict: reply.verdict,
     score: reply.score,
@@ -372,13 +374,12 @@ export interface ForgeDoc {
   name: string;
   tagline: string;
   verdict: Verdict;
-  score: number;
   coreFeatures: string[];
   sampleData: string;
   styleDirection: string;
-  /** null on an archived capture, which never kept the sub-scores */
-  demand: { score: number; summary: string } | null;
-  feasibility: { score: number; summary: string; weekendBuildable: boolean } | null;
+  /** null on an archived capture, which never kept the reasoning */
+  demand: { summary: string } | null;
+  feasibility: { summary: string; weekendBuildable: boolean } | null;
   risks: string[];
   mvp: string;
   filename: string;
@@ -394,16 +395,12 @@ export function toDoc(reply: ForgeReply): ForgeDoc {
     name: reply.name,
     tagline: reply.tagline,
     verdict: reply.verdict,
-    score: clampScore(reply.score),
     coreFeatures: spec.coreFeatures,
     sampleData: spec.sampleData,
     styleDirection: spec.styleDirection,
-    demand: validation
-      ? { score: clampScore(validation.demand.score), summary: validation.demand.summary }
-      : null,
+    demand: validation ? { summary: validation.demand.summary } : null,
     feasibility: validation
       ? {
-          score: clampScore(validation.feasibility.score),
           summary: validation.feasibility.summary,
           weekendBuildable: validation.feasibility.weekendBuildable,
         }
@@ -627,6 +624,3 @@ export function xInitials(name: string, handle: string): string {
   return handle.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "X";
 }
 
-export function clampScore(score: number): number {
-  return Math.max(0, Math.min(100, Math.round(score)));
-}
