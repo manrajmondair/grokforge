@@ -286,6 +286,12 @@ async function runBuild(
     ? Promise.resolve(null)
     : generateHeroImage(spec).catch(() => null);
 
+  // Every build ships with a demo film: for prototype and dossier runs the
+  // film renders in parallel as the reply's native attachment. Failure is
+  // silent — the build itself is never held hostage by its trailer.
+  const demoFilmPromise: Promise<{ url: string; durationSec: number } | null> =
+    isFilm ? Promise.resolve(null) : generateConceptFilm(spec).catch(() => null);
+
   try {
     if (isFilm) {
       // The film is the deliverable, not a garnish, so generateConceptFilm
@@ -325,6 +331,17 @@ async function runBuild(
         : isHardware
           ? "Dossier generation failed this run — the verdict and spec stand. Run it again for another attempt."
           : "Prototype generation failed this run — the verdict and spec stand. Run it again for another attempt.",
+    });
+  }
+
+  const demoFilm = await demoFilmPromise;
+  if (demoFilm && !result.media) {
+    result.media = { kind: "video", url: demoFilm.url, durationSec: demoFilm.durationSec };
+    emit({
+      stage: "generate_prototype",
+      status: "progress",
+      message: `Demo film rendered — ${demoFilm.durationSec}s, attaching to the reply.`,
+      data: { media: result.media },
     });
   }
 
