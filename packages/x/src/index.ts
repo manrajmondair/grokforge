@@ -9,6 +9,7 @@ import { DEMO_POSTS, findDemoPost } from "./demo";
 
 export { DEMO_POSTS };
 export type { XPost };
+export { searchMentions, type XMention } from "./mentions";
 
 const API_BASE = "https://api.x.com/2";
 const TWEET_FIELDS = "public_metrics,created_at";

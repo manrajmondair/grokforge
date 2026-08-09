@@ -72,6 +72,13 @@ export function Intake({ onSubmit }: IntakeProps) {
                 {link}
               </a>
             ))}
+            <a
+              href="/x"
+              className="flex h-8 items-center px-3 text-[14px] font-medium transition-colors duration-150 hover:text-[color:var(--ink)]"
+              style={{ color: "var(--ink-dim)" }}
+            >
+              Inside X
+            </a>
           </div>
 
           <div className="flex items-center gap-2">

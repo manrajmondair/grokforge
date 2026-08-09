@@ -22,8 +22,10 @@ demand started: a reply to the person who asked.
 
 ## How it works
 
-One URL in. Seven stages stream out over SSE, each one emitting start /
-progress / complete events into a live console.
+One post in — a URL pasted into the console, or an `@grokforge` mention that
+`/api/mentions` picks up off X. Either entry point feeds the same seven stages,
+streamed over SSE, each one emitting start / progress / complete events into a
+live console.
 
 ```
   X post URL
@@ -62,12 +64,32 @@ The skip branch is the load-bearing part. Most ideas should not be built, and a
 system that builds whatever you paste into it has told you nothing. Grok Forge
 is allowed to refuse.
 
+## Inside X
+
+The console is the harness. The product is a surface inside X itself, and `/x`
+is that surface — built to X's own measurements: three columns, pure black, a
+600px center rail, real post rows.
+
+Forge sits in the left sidebar directly under Grok, because it is the same class
+of thing: a native tool one click from the timeline, not a second product you
+paste links into. The post is already there. The other half is the mention —
+`@grokforge` on any post works the way `@grok` does, same muscle memory, no new
+interface to learn.
+
+That loop is already listening. `/api/mentions` polls X recent search for the
+handle server-side and the right rail shows what came in, live. Picking mentions
+up is real today; replying from the @grokforge account needs user-context OAuth
+on that account, which is the first integration step after this build. The X
+chrome is a faithful mock — everything running behind it is not.
+
+Route: **`/x`** — https://grok-forge-omega.vercel.app/x
+
 ## The xAI stack
 
 | Surface | What it does here |
 | --- | --- |
 | **Grok 4.20** (`/v1/chat/completions`) | Every reasoning step: idea extraction, demand-signal filtering, the validation verdict, the build spec, prototype codegen, and the reply draft. Six distinct prompt contracts, all JSON-constrained except codegen. |
-| **X API v2** | Post lookup for the source post, and recent search for demand evidence. This is the difference between an opinion and a finding — the verdict is grounded in other real people asking for the same thing this month. |
+| **X API v2** | Post lookup for the source post, and recent search for demand evidence. This is the difference between an opinion and a finding — the verdict is grounded in other real people asking for the same thing this month. The same search surface backs the `@grokforge` mention poll behind `/api/mentions`, which is how the native loop starts. |
 | **Grok Imagine** (`/v1/images/generations`) | The product hero shot for the forged concept. The hosted URL is temporary, so the bytes are downloaded and inlined as a `data:` URI — the artifact never depends on a link that expires. |
 
 ## Architecture
@@ -80,6 +102,12 @@ touching each other.
 apps/web                        Next.js 15 App Router + Tailwind
   app/api/forge/route.ts        SSE endpoint — streams the run, owns the
                                 prototype and reply stages, degrades gracefully
+  app/api/mentions/route.ts     X recent-search poll for @grokforge mentions,
+                                server-side only — the bearer token never
+                                reaches the client
+  app/x/                        the native X surface: Forge in the left sidebar
+                                where Grok sits, @grokforge on any post, live
+                                mentions rail
   components/Intake.tsx         URL input + curated live specimens
   components/ForgeConsole.tsx   stage rail + live activity feed
   components/ResultView.tsx     verdict, meters, risks, prototype, reply

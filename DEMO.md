@@ -1,6 +1,6 @@
 # Demo script
 
-Three minutes, one browser tab, one live run. Demo post is Ben's flock-camera
+Three and a half minutes, one browser tab, one live run, ending inside X. Demo post is Ben's flock-camera
 post — the same post the replay fallback covers, so a failure mid-demo costs you
 nothing but a keystroke.
 
@@ -137,17 +137,67 @@ Land it:
 > "That's the loop closed. His post, an honest verdict, a working thing, and
 > the reply that ships it back to him."
 
-## 2:40 — Close
+## 2:40 — The vision: this is an X feature
+
+Navigate to **`/x`**. Same tab. Let the timeline paint for a beat before you say
+anything.
+
+> "Everything you just saw ran in our console. That's not where this belongs."
+
+Point at the left sidebar — at **Forge**, sitting in the nav rail with Grok.
+
+> "This is X. Grok lives in that sidebar. Forge sits right under it, because
+> it's the same kind of thing: a native surface, one click from the timeline.
+> You don't paste a link into a second product. The post is already here."
+
+Scroll a few posts down the timeline — **past the first four** — and hit **Forge**
+on one. The composer opens already addressed: "Replying to @handle" on top,
+`@grokforge` sitting in the field in X blue, Reply pill on the right. It is X's
+reply box, nothing else. Point at the mention while you say this.
+
+> "And you don't even need the sidebar. You @grokforge a post the way you @grok
+> a post — same muscle memory, nothing new to learn. It reads the post it was
+> mentioned on, runs everything you just watched, and comes back with the
+> verdict and the working thing."
+
+Hit **Reply**. The forged reply threads in under the post — verdict, score, and
+the prototype as a link card. Click the card, let the prototype fill the screen
+for two seconds, then Escape out.
+
+**Which rows do what — this matters for the timing.** The top four rows are
+live-runnable: Reply there starts a real ~90-second pipeline that reports as a
+single progress hairline in the thread, which is far too slow for this beat.
+Every row below them already carries a forged reply and attaches it the instant
+you hit Reply. Use one of those. (Any row will also drop its reply straight in
+via the "Show Grok Forge's reply" link, if you'd rather skip the composer.)
+
+Now hand the demo to the room. Say this looking at the audience, not the screen.
+
+> "So do it. Anyone with a phone — find a 'someone should build this' post, any
+> one, and tweet @grokforge at it right now. Watch this card."
+
+Point at the mentions card in the right rail. Say the handle twice; the beat
+dies if the room doesn't catch it. Leave the card on screen while you close and
+read out whatever handle lands. If nothing lands in ten seconds, don't wait on
+it — close over it and check back at the end.
+
+**Mechanics, if a judge cuts in here:** mention pickup is live. The app polls X
+recent search for `@grokforge`, so that card is real data off the API, not a
+prop. Replying *back* from the @grokforge account is the one piece that isn't
+wired — it needs user-context OAuth on that account, and it's the first
+integration step after the hackathon. Say that plainly. Don't oversell the card.
+
+## 3:10 — Close
 
 > "Right now X is where ideas go to be admired and forgotten. Every one of those
 > posts is a real user telling you exactly what to build, with a like count
 > attached that tells you how many others agree.
 >
-> This makes X the place where ideas get built. Paste the post, get the honest
+> This makes X the place where ideas get built. Tag the post, get the honest
 > answer, ship the thing back to the person who asked for it. That's the whole
 > product."
 
-Stop talking. Leave the prototype on screen.
+Stop talking. Leave `/x` on screen with the mentions card visible.
 
 ---
 
@@ -169,6 +219,13 @@ against exactly these numbers.
 - Recovery mid-run: if the console shows an error, say "let's run that again,"
   scroll up, Shift+click the card, and keep going from 0:25. Costs ~8 seconds.
 
+The 2:40 vision beat is independent of all of this. `/x` doesn't depend on the
+run you just did, so it lands the same way whether the pipeline flew or you
+replayed it. And the replay is available there too: **Shift+Reply** in the
+composer on the top row — Ben's flock post — streams the same capture into the
+timeline instead of calling out. Only that row replays; the beat as scripted
+never needs it, because the rows below the top four attach instantly anyway.
+
 If the prototype stage specifically fails on a live run, the verdict and spec
 still render and the console says so. That's a fine moment, not a broken one:
 "the analysis stands and it told us the build missed — it doesn't pretend."
@@ -184,16 +241,27 @@ build. Three, the full loop — it ends with a reply to the person who posted th
 problem. A wrapper starts at a spec you already wrote. This starts at a
 stranger's post and ends in their replies.
 
-**"What's real versus mocked?"**
-X lookup and recent search are the live API. Every extraction, verdict, spec,
-prototype, and reply is generated at run time — nothing is cached or templated.
-The prototype is a real single-file app in a sandboxed iframe. The one canned
-thing is the replay fallback, which is a recording of this same pipeline in
-production.
+**"How would this actually ship inside X?"**
+As a sidebar surface and a mention — that's what `/x` is. Forge sits in the left
+nav where Grok sits, one click from the timeline, and `@grokforge` on any post
+is the zero-UI path for everyone who never opens a sidebar. The mention loop is
+already listening: `/api/mentions` polls X recent search for the handle, which
+is why a post tagged during this demo shows up in that card. It doesn't need to
+be a new product. It needs a nav row and a bot account.
+
+**"What's real versus simulated?"**
+X lookup, recent search, and the `@grokforge` mention feed are the live API.
+Every extraction, verdict, spec, prototype, and reply is generated at run time —
+nothing is cached or templated, and the prototype is a real single-file app in a
+sandboxed iframe. Two things are not live: the X chrome at `/x` is a faithful
+mock of x.com rather than X's own codebase, and the replay fallback is a
+recording of this same pipeline in production. The one missing capability is
+posting the reply back from @grokforge, which is a user-context OAuth scope on
+that account — not a piece of the system we haven't built.
 
 **"What would you build next?"**
-Auto-post the reply under OAuth user context, so the loop closes without a
-copy-paste. Then iterate-from-thread-feedback: watch the replies the shipped
+Auto-post the reply from @grokforge under OAuth user context, so the mention
+loop closes without a copy-paste. Then iterate-from-thread-feedback: watch the replies the shipped
 prototype gets, feed them back as a spec revision, and re-forge — the thread
 becomes the product feedback loop. After that, a standing watch on a search
 query that forges the strongest "someone should build" post every morning.
@@ -216,6 +284,12 @@ verdict — that's the point of validating first.
       confirms the fallback works today
 - [ ] Do one full live run on a *different* card, ~10 minutes out, to confirm
       both keys are good without burning search quota on the demo post
+- [ ] Open **/x** once, confirm the sidebar and the mentions card load, hit
+      **Forge → Reply** on a row below the top four and open its prototype once,
+      then go back to `/` — warms the route and the prototype so the 2:40
+      navigation and the card click are both instant
+- [ ] Have **@grokforge** on the last slide or written somewhere visible; the
+      audience-participation beat only works if the room catches the handle
 - [ ] Close every other tab, quit Slack and mail, notifications off, full screen
 - [ ] Browser zoom ~125% so the activity feed reads from the back row
 - [ ] Laptop plugged in, display sleep disabled
