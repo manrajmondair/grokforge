@@ -1,7 +1,7 @@
 "use client";
 
-// X's left navigation, with Forge sitting where a first-class X feature sits —
-// one row below Grok.
+// X's left navigation — Forge sits where a first-class X feature sits,
+// one row below Grok. Uses xAI orange for the active indicator.
 
 import type { ReactNode } from "react";
 import {
@@ -28,8 +28,6 @@ interface NavRow {
   view?: XView;
 }
 
-// Forge renders with exactly the same treatment as every other row — no tint,
-// no permanent bold. A row that shouts is a row that reads as bolted on.
 const ROWS: NavRow[] = [
   { id: "home", label: "Home", icon: <IconHome />, view: "home" },
   { id: "explore", label: "Explore", icon: <IconExplore /> },
@@ -49,8 +47,6 @@ interface SidebarProps {
 
 export function Sidebar({ view, onView }: SidebarProps) {
   return (
-    // 56px below md: the 52px logo/Post buttons plus their 2px of air, and not
-    // a pixel more — every phone pixel past that belongs to the timeline.
     <header className="sticky top-0 flex h-screen w-14 shrink-0 flex-col justify-between px-0 py-1 md:w-[68px] md:px-1 xl:w-[260px] xl:px-2">
       <nav className="flex flex-col items-center xl:items-stretch">
         <a
@@ -64,6 +60,7 @@ export function Sidebar({ view, onView }: SidebarProps) {
 
         {ROWS.map((row) => {
           const active = row.view ? row.view === view : false;
+          const isForge = row.id === "forge";
           const interactive = Boolean(row.view);
           return (
             <button
@@ -74,13 +71,13 @@ export function Sidebar({ view, onView }: SidebarProps) {
               className={`group relative flex items-center justify-center rounded-full transition-colors hover:bg-[rgba(231,233,234,0.1)] xl:justify-start ${
                 interactive ? "" : "cursor-default"
               }`}
-              style={{ color: X.ink }}
+              style={{ color: isForge && active ? X.xaiOrange : X.ink }}
             >
               {active ? (
                 <span
                   aria-hidden
                   className="absolute left-0 top-1/2 hidden h-7 w-[3px] -translate-y-1/2 rounded-full xl:block"
-                  style={{ background: X.blue }}
+                  style={{ background: isForge ? X.xaiOrange : X.blue }}
                 />
               ) : null}
               <span className="flex h-[50px] w-[50px] items-center justify-center xl:w-auto xl:pl-3 xl:pr-4">

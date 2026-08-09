@@ -1,7 +1,7 @@
 "use client";
 
-// The payoff: @grokforge's threaded reply, rendered as X renders any verified
-// account's reply — copy, verdict, and the prototype as a link card.
+// The payoff: @grokforge's threaded reply — xAI orange accent on Forge-owned
+// elements, X-native chrome for everything else.
 
 import { Action, ForgeAvatar, RichText } from "./bits";
 import {
@@ -24,7 +24,6 @@ import {
 
 interface ForgeThreadProps {
   reply: ForgeReply;
-  /** deterministic engagement for the reply row */
   seed: number;
   onOpenPrototype: () => void;
 }
@@ -45,7 +44,7 @@ export function ForgeThread({ reply, seed, onOpenPrototype }: ForgeThreadProps) 
           <span className="font-bold" style={{ color: X.ink }}>
             {GROKFORGE.name}
           </span>
-          <span aria-hidden style={{ color: X.blue }}>
+          <span aria-hidden style={{ color: X.xaiOrange }}>
             <IconVerified size={17} />
           </span>
           <span className="truncate" style={{ color: X.dim }}>
@@ -70,7 +69,7 @@ export function ForgeThread({ reply, seed, onOpenPrototype }: ForgeThreadProps) 
           <span
             aria-hidden
             className="h-2 w-2 shrink-0 rounded-full"
-            style={{ background: tone }}
+            style={{ background: tone, boxShadow: `0 0 6px ${tone}` }}
           />
           <span style={{ color: X.dim }}>
             Verdict:{" "}
@@ -85,7 +84,7 @@ export function ForgeThread({ reply, seed, onOpenPrototype }: ForgeThreadProps) 
           <button
             type="button"
             onClick={onOpenPrototype}
-            className="mt-3 block w-full overflow-hidden rounded-2xl border text-left transition-colors hover:bg-[rgba(231,233,234,0.03)]"
+            className="mt-3 block w-full overflow-hidden rounded-2xl border text-left transition-all hover:bg-[rgba(231,233,234,0.03)] hover:shadow-[0_0_20px_rgba(255,107,53,0.06)]"
             style={{ borderColor: X.border }}
           >
             {reply.heroDataUri ? (
@@ -114,7 +113,7 @@ export function ForgeThread({ reply, seed, onOpenPrototype }: ForgeThreadProps) 
               </span>
               <span
                 className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold leading-4"
-                style={{ color: X.blue }}
+                style={{ color: X.xaiOrange }}
               >
                 View prototype
                 <svg
@@ -141,31 +140,11 @@ export function ForgeThread({ reply, seed, onOpenPrototype }: ForgeThreadProps) 
         )}
 
         <div className="mt-2 flex max-w-[460px] items-center justify-between">
-          <Action
-            icon={<IconReply />}
-            label="Reply"
-            count={xCount(8 + (seed % 40))}
-            tone="blue"
-          />
-          <Action
-            icon={<IconRepost />}
-            label="Repost"
-            count={xCount(20 + (seed % 200))}
-            tone="green"
-          />
-          <Action
-            icon={<IconLike />}
-            label="Like"
-            count={xCount(likes)}
-            tone="red"
-          />
+          <Action icon={<IconReply />} label="Reply" count={xCount(8 + (seed % 40))} tone="blue" />
+          <Action icon={<IconRepost />} label="Repost" count={xCount(20 + (seed % 200))} tone="green" />
+          <Action icon={<IconLike />} label="Like" count={xCount(likes)} tone="red" />
           <span className="hidden min-[500px]:block">
-            <Action
-              icon={<IconViews />}
-              label="Views"
-              count={xCount(likes * 74)}
-              tone="blue"
-            />
+            <Action icon={<IconViews />} label="Views" count={xCount(likes * 74)} tone="blue" />
           </span>
           <Action icon={<IconShare />} label="Share" tone="blue" />
         </div>

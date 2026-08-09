@@ -31,8 +31,8 @@ export function ReplyComposer({
   const ringColor = over
     ? "var(--abort)"
     : remaining <= 20
-      ? "var(--hold)"
-      : "var(--signal)";
+      ? "var(--xai-orange)"
+      : "var(--xai-orange-dim)";
 
   async function copy() {
     try {
@@ -44,37 +44,37 @@ export function ReplyComposer({
   }
 
   return (
-    <div className="panel p-5">
+    <div className="panel-xai p-5">
       {post ? (
         <div className="flex gap-3 pb-4">
           <div className="flex flex-col items-center">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
               style={{
-                background: "var(--panel)",
-                border: "1px solid var(--seam)",
-                color: "var(--ink-dim)",
+                background: "var(--xai-orange-wash)",
+                border: "1px solid rgba(255,107,53,0.15)",
+                color: "var(--xai-orange)",
               }}
             >
               {initialsOf(post.authorName)}
             </span>
             <span
               className="mt-2 w-px flex-1"
-              style={{ background: "var(--seam)" }}
+              style={{ background: "rgba(255,107,53,0.15)" }}
             />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[14px] font-medium" style={{ color: "var(--ink-dim)" }}>
+              <span className="text-[14px] font-semibold" style={{ color: "var(--ink-dim)" }}>
                 {post.authorName}
               </span>
-              <span className="text-[14px]" style={{ color: "var(--ink-faint)" }}>
+              <span className="text-[14px]" style={{ color: "var(--ink-whisper)" }}>
                 @{post.authorUsername}
               </span>
             </div>
             <p
               className="mt-1 line-clamp-3 whitespace-pre-line text-[13px] leading-relaxed"
-              style={{ color: "var(--ink-faint)" }}
+              style={{ color: "var(--ink-dim)" }}
             >
               {post.text}
             </p>
@@ -84,8 +84,8 @@ export function ReplyComposer({
 
       <div className="flex gap-3">
         <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
-          style={{ background: "var(--ink)", color: "#0a0a0a" }}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
+          style={{ background: "var(--xai-orange)", color: "#000" }}
         >
           GF
         </span>
@@ -104,8 +104,8 @@ export function ReplyComposer({
       </div>
 
       <div
-        className="mt-4 flex items-center justify-between gap-4 border-t pt-4"
-        style={{ borderColor: "var(--seam)" }}
+        className="mt-4 flex items-center justify-between gap-4 pt-4"
+        style={{ borderTop: "1px solid rgba(255,107,53,0.1)" }}
       >
         <div className="flex items-center gap-3">
           <svg width="26" height="26" viewBox="0 0 26 26" className="-rotate-90">
@@ -122,8 +122,8 @@ export function ReplyComposer({
             />
           </svg>
           <span
-            className="mono text-[12px]"
-            style={{ color: over ? "var(--abort)" : "var(--ink-faint)" }}
+            className="mono text-[11px]"
+            style={{ color: over ? "var(--abort)" : "var(--ink-dim)" }}
           >
             {remaining} left
           </span>
@@ -132,9 +132,8 @@ export function ReplyComposer({
         <button
           type="button"
           onClick={copy}
-          className="inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-medium transition-opacity hover:opacity-85 disabled:opacity-40"
+          className="xai-btn-primary inline-flex h-9 shrink-0 items-center px-4 text-[13px] disabled:opacity-30"
           disabled={text.trim().length === 0}
-          style={{ background: "var(--ink)", color: "#0a0a0a" }}
         >
           {copied ? "Copied" : "Copy reply"}
         </button>

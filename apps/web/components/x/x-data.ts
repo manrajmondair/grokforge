@@ -1,15 +1,17 @@
 // Data layer for the /x surface: X's measured palette, the timeline model, and
 // the adapters that turn either a captured foundry run or a live pipeline run
 // into the same reply payload the thread renders.
+//
+// xAI design language: pure black ground, #FCFCFC text, #FF6B35 orange accent,
+// #2196F3 blue accent. The X chrome keeps its native palette; Forge-owned
+// surfaces use the xAI orange.
 
 import type { XPost } from "@forge/artifact-schema";
-// Type-only: the 2MB capture archive must never enter the client graph. The
-// server component at /x reads it and hands down the light index below.
 import type { FoundryEntry } from "@/lib/foundry";
 import { DEMO_POSTS } from "@/components/demo-posts";
 import type { ForgeRunState } from "@/components/useForgeRun";
 
-/** Measured from x.com — every color on this surface comes from here. */
+/** Measured from x.com — every color on the X chrome comes from here. */
 export const X = {
   ground: "#000000",
   border: "#2f3336",
@@ -25,17 +27,16 @@ export const X = {
   navHover: "rgba(231,233,234,0.1)",
   field: "#202327",
   card: "#16181c",
-  /** label on a filled blue or white control */
   white: "#ffffff",
-  /** X's near-black, the label on the white Post button */
   onWhite: "#0f1419",
-  /** the placeholder avatar disc and its glyph */
   avatar: "#333639",
   avatarInk: "#8b98a5",
-  /** an off settings switch */
   switchOff: "#3e4144",
   font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  /** xAI orange — the Forge accent inside the X shell */
+  xaiOrange: "#ff6b35",
+  xaiOrangeWash: "rgba(255,107,53,0.1)",
 } as const;
 
 export type Verdict = "build" | "risky" | "skip";
@@ -48,7 +49,7 @@ export const VERDICT_WORD: Record<Verdict, string> = {
 
 export const VERDICT_COLOR: Record<Verdict, string> = {
   build: X.success,
-  risky: X.warn,
+  risky: X.xaiOrange,
   skip: X.danger,
 };
 
@@ -59,19 +60,12 @@ export interface ForgeReply {
   score: number;
   name: string;
   tagline: string;
-  /** whether a prototype exists — known before its HTML has been fetched */
   hasPrototype: boolean;
-  /** archive key, when this reply came from a capture; null for live runs */
   slug: string | null;
   prototypeHtml: string | null;
   heroDataUri: string | null;
 }
 
-/**
- * A capture with its two heavy fields (`prototypeHtml`, `heroDataUri` — ~2MB
- * across the archive) stripped off. This is what crosses the server/client
- * boundary; the payloads arrive later through `loadCaptureAssets`.
- */
 export interface CaptureLite {
   slug: string;
   post: { authorUsername: string; authorName: string; text: string };
@@ -103,9 +97,7 @@ export function toCaptureIndex(entries: readonly FoundryEntry[]): CaptureLite[] 
 
 export interface TimelineItem {
   post: XPost;
-  /** captured run for this post, when one exists */
   captured: ForgeReply | null;
-  /** the URL points at a real, fetchable post — required to start a live run */
   runnable: boolean;
 }
 
@@ -130,7 +122,6 @@ function fromCapture(capture: CaptureLite): ForgeReply {
   };
 }
 
-/** Snapshot a finished live run, or null when it produced nothing to show. */
 export function fromRunState(state: ForgeRunState): ForgeReply | null {
   const validation = state.validation;
   if (!validation) return null;
@@ -158,11 +149,6 @@ function hash(value: string): number {
   return h >>> 0;
 }
 
-/**
- * Foundry captures keep only the author and text of their source post. The
- * remaining post shape is derived deterministically from the slug so the same
- * numbers render on the server and on the client.
- */
 const CAPTURE_EPOCH = Date.parse("2026-08-06T15:20:00Z");
 
 function syntheticPost(capture: CaptureLite, index: number): XPost {
@@ -196,8 +182,6 @@ export function buildTimeline(captures: readonly CaptureLite[]): TimelineItem[] 
     const key = capture.post.authorUsername.toLowerCase();
     const demo = DEMO_BY_USER.get(key);
     if (demo) claimed.add(key);
-    // A matching demo post carries the real id/url/metrics; the capture carries
-    // the author's real display name and the post text as X served it.
     const post: XPost = demo
       ? {
           ...demo,
@@ -215,7 +199,6 @@ export function buildTimeline(captures: readonly CaptureLite[]): TimelineItem[] 
   return [...rest, ...captured];
 }
 
-/** The one post with a captured pipeline stream available for instant replay. */
 export const REPLAY_POST_ID = "2080775894235480461";
 
 // ---------- formatting ----------
@@ -225,7 +208,6 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/** Absolute short date, in UTC, so server and client always agree. */
 export function postDate(iso: string): string {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return "";
@@ -233,14 +215,6 @@ export function postDate(iso: string): string {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
 }
 
-/**
- * X's timeline stamp: seconds under a minute, then minutes, then hours, then
- * the absolute date once the post is a day old — with the year appended only
- * when it is not the current one.
- *
- * `now` is passed in rather than read here: the caller takes it once, on the
- * client, so every row in a render agrees and no row needs a ticking timer.
- */
 export function xTimeAgo(iso: string, now: number): string {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return "";
@@ -258,13 +232,6 @@ export function xTimeAgo(iso: string, now: number): string {
   return year === new Date(now).getUTCFullYear() ? short : `${short}, ${year}`;
 }
 
-/**
- * X's count format: exact under a thousand, then one decimal that is dropped
- * once the mantissa reaches three digits — 1,204 → 1.2K, 19,481 → 19.4K,
- * 104,000 → 104K. Truncated, never rounded: X does not inflate a count.
- * (`Intl`'s compact notation rounds — 19,481 would read 19.5K — so the
- * arithmetic is done here instead.)
- */
 export function xCount(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "0";
   const value = Math.floor(n);
@@ -284,19 +251,10 @@ export function xCount(n: number): string {
   return String(value);
 }
 
-/** Latin-1, plus the general punctuation block every system font covers. */
 function coveredCodePoint(cp: number): boolean {
   return cp <= 0x00ff || (cp >= 0x2000 && cp <= 0x206f);
 }
 
-/**
- * X display names are free text, and a real slice of the timeline is written in
- * decorated Unicode ("ⱤɆ₳Ⱡ ฿Ɇ₦"). No installed font covers those code points,
- * so the browser assembles the name out of three fallback faces at three
- * different weights and it reads as damage. When most of a name sits outside
- * the covered range we show the handle instead — the only other identity X
- * guarantees — carrying the handle's own casing.
- */
 export function displayName(name: string, handle: string): string {
   const trimmed = name.trim();
   const fallback = `@${handle}`;
@@ -306,7 +264,7 @@ export function displayName(name: string, handle: string): string {
   let uncovered = 0;
   for (const char of trimmed) {
     const cp = char.codePointAt(0) ?? 0;
-    if (cp <= 0x20) continue; // whitespace has no letterform to collide
+    if (cp <= 0x20) continue;
     total += 1;
     if (!coveredCodePoint(cp)) uncovered += 1;
   }
@@ -315,7 +273,6 @@ export function displayName(name: string, handle: string): string {
   return uncovered / total > 0.4 ? fallback : trimmed;
 }
 
-/** True when `displayName` fell back, so a row can drop the duplicate handle. */
 export function isHandleFallback(label: string, handle: string): boolean {
   return label === `@${handle}`;
 }
@@ -335,12 +292,6 @@ export function avatarTint(seed: string): string {
   return AVATAR_TINTS[hash(seed) % AVATAR_TINTS.length];
 }
 
-/**
- * Initials for an avatar disc. X display names are full of emoji and decorated
- * letterforms, and slicing those by UTF-16 unit splits surrogate pairs — which
- * the server and the client then render differently. Letters and digits only,
- * counted by code point, with the handle as the fallback.
- */
 export function xInitials(name: string, handle: string): string {
   const words = name
     .replace(/[^A-Za-z0-9\s]/g, " ")

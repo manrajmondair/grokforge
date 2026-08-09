@@ -1,7 +1,6 @@
 "use client";
 
-// Compact in-timeline run readout: one progress hairline and the latest line
-// off the pipeline. The full console lives on the standalone surface.
+// Compact in-timeline run readout — xAI orange progress instead of X blue.
 
 import { useEffect, useState } from "react";
 import { STAGE_ORDER } from "@/components/stages";
@@ -43,8 +42,6 @@ export function RunStrip({ state, error }: RunStripProps) {
   const latest = error ?? state.feed[state.feed.length - 1]?.message ?? "Starting the forge…";
 
   return (
-    // 68px = the row's 16px gutter + the 40px avatar column + its 12px gap, so
-    // the strip starts on the same rail as the post body above it.
     <div className="pb-3 pl-[68px] pr-4">
       <div
         className="h-[2px] w-full overflow-hidden rounded-full"
@@ -54,14 +51,15 @@ export function RunStrip({ state, error }: RunStripProps) {
           className="h-full rounded-full transition-[width] duration-500 ease-out"
           style={{
             width: `${Math.round(progress * 100)}%`,
-            background: error ? X.danger : X.blue,
+            background: error ? X.danger : X.xaiOrange,
+            boxShadow: error ? "none" : `0 0 8px ${X.xaiOrangeWash}`,
           }}
         />
       </div>
       <p className="mt-2 flex items-baseline gap-2 text-[13px] leading-4">
         <span
           className="shrink-0 tabular-nums"
-          style={{ fontFamily: X.mono, color: error ? X.danger : X.blue }}
+          style={{ fontFamily: X.mono, color: error ? X.danger : X.xaiOrange }}
         >
           {elapsedLabel(seconds)}
         </span>

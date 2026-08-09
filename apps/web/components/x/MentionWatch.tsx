@@ -6,25 +6,14 @@ import type { XMention } from "@forge/x";
 import { HIGHLIGHT_MS } from "./useMentions";
 import { X, displayName, isHandleFallback, xInitials } from "./x-data";
 
-/**
- * The inbound edge of the product: people summon the forge by tagging
- * @grokforge on someone else's post, exactly the way they tag @grok. This card
- * renders what `useMentions` polls out of recent search and hands the *parent*
- * post to the forge, because the mention is the summons and the parent is the
- * idea. Auto-forge closes the loop entirely — a mention lands, a run starts.
- */
-
 const INK = X.ink;
 const DIM = X.dim;
 const SEAM = X.border;
-const BLUE = X.blue;
+const ORANGE = X.xaiOrange;
 const LIVE = X.success;
-/** X's right-rail card ground, shared with "What's happening". */
 const CARD = X.card;
-/** X's inset field ground, used for avatar discs sitting on a card. */
 const FIELD = X.field;
 
-/** The post the seeded example row forges — the flock-camera idea. */
 const EXAMPLE_TARGET: XPost = {
   id: "2080775894235480461",
   url: "https://x.com/AtRealBen/status/2080775894235480461",
@@ -83,14 +72,13 @@ function ForgePill({ onClick, label }: { onClick: () => void; label: string }) {
       onClick={onClick}
       aria-label={label}
       className="h-8 shrink-0 rounded-full px-4 text-[14px] font-bold transition-opacity hover:opacity-90"
-      style={{ background: BLUE, color: X.white }}
+      style={{ background: ORANGE, color: X.white }}
     >
       Forge it
     </button>
   );
 }
 
-/** X's settings switch, at the size it uses inside a card row. */
 function Switch({
   on,
   onChange,
@@ -108,7 +96,7 @@ function Switch({
       aria-label={label}
       onClick={() => onChange(!on)}
       className="relative h-5 w-[34px] shrink-0 rounded-full transition-colors"
-      style={{ background: on ? BLUE : X.switchOff }}
+      style={{ background: on ? ORANGE : X.switchOff }}
     >
       <span
         aria-hidden
@@ -134,13 +122,12 @@ function LiveDot() {
   );
 }
 
-/** Keyframes both surfaces share; identical text, so a second copy is inert. */
 function WatchStyles() {
   return (
     <style>{`
       @keyframes gfMentionIn {
-        from { background-color: rgba(29,155,240,0.18); }
-        to { background-color: rgba(29,155,240,0); }
+        from { background-color: rgba(255,107,53,0.18); }
+        to { background-color: rgba(255,107,53,0); }
       }
       @keyframes gfLivePulse {
         0% { transform: scale(1); opacity: 0.6; }
@@ -158,9 +145,7 @@ function WatchStyles() {
 
 export interface MentionWatchProps {
   mentions: XMention[];
-  /** ids flashing as newly arrived */
   fresh: string[];
-  /** whether an inbound mention should start its run without a click */
   auto: boolean;
   onAuto: (next: boolean) => void;
   onForge: (post: XPost) => void;
@@ -196,7 +181,7 @@ export default function MentionWatch({
       <div className="flex items-center justify-between gap-3 px-4 pb-3">
         <span className="min-w-0 text-[13px] leading-4" style={{ color: DIM }}>
           Auto-forge
-          <span className="block" style={{ color: auto ? BLUE : DIM }}>
+          <span className="block" style={{ color: auto ? ORANGE : DIM }}>
             {auto ? "New mentions run themselves" : "Off — forge each one by hand"}
           </span>
         </span>
@@ -225,7 +210,7 @@ export default function MentionWatch({
                   </span>
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-[15px] leading-5" style={{ color: INK }}>
-                  <span style={{ color: BLUE }}>@grokforge</span> build this
+                  <span style={{ color: ORANGE }}>@grokforge</span> build this
                 </p>
                 <div className="mt-1 text-[13px]" style={{ color: DIM }}>
                   on @{EXAMPLE_TARGET.authorUsername}&apos;s post
@@ -292,11 +277,6 @@ export default function MentionWatch({
   );
 }
 
-/**
- * The same card on a phone, where the right rail is gone: a pill in the
- * timeline that opens it. The audience moment — a mention landing live — has to
- * survive on the screen most of the room is holding.
- */
 export function MentionStrip({
   open,
   onOpen,
@@ -313,7 +293,7 @@ export function MentionStrip({
       >
         <span
           className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-bold"
-          style={{ background: X.blueWash, color: BLUE }}
+          style={{ background: X.xaiOrangeWash, color: ORANGE }}
         >
           <LiveDot />
           @grokforge — live

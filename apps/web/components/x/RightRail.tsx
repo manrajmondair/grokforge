@@ -1,7 +1,7 @@
 "use client";
 
-// Right rail: search, the live @grokforge mention watch, and a trends card
-// whose trends are the runs this account has already forged.
+// Right rail: search, the live @grokforge mention watch, and a trends card.
+// Forge-owned elements use xAI orange.
 
 import MentionWatch, { type MentionWatchProps } from "./MentionWatch";
 import { IconSearch } from "./icons";
@@ -16,7 +16,6 @@ export interface TrendItem {
 }
 
 interface RightRailProps {
-  /** everything the mention card needs, owned by the shell */
   watch: MentionWatchProps;
   trends: TrendItem[];
   onOpenTrend: (postId: string) => void;
@@ -90,7 +89,7 @@ export function RightRail({ watch, trends, onOpenTrend }: RightRailProps) {
 
         <div
           className="cursor-pointer px-4 py-3 text-[15px] transition-colors hover:bg-[rgba(231,233,234,0.03)]"
-          style={{ color: X.blue }}
+          style={{ color: X.xaiOrange }}
         >
           Show more
         </div>

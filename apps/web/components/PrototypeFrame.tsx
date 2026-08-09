@@ -21,8 +21,6 @@ export function PrototypeFrame({
   const [device, setDevice] = useState<Device>("desktop");
   const blobRef = useRef<string | null>(null);
 
-  // The stored document omits the Tailwind runtime; splice it back in once
-  // per document rather than on every render.
   const renderable = useMemo(
     () => withPrototypeRuntime(prototype.html),
     [prototype.html],
@@ -63,31 +61,31 @@ export function PrototypeFrame({
         <div className="flex items-center gap-3">
           <span
             className="anim-pulse inline-block h-2 w-2 rounded-full"
-            style={{ background: "var(--ink)" }}
+            style={{ background: "var(--xai-orange)" }}
           />
           <span className="label">Live</span>
-          <span className="mono text-[12px]" style={{ color: "var(--ink-dim)" }}>
+          <span className="mono text-[11px]" style={{ color: "var(--ink-dim)" }}>
             {prototype.filename}
           </span>
-          <span className="mono text-[11px]" style={{ color: "var(--ink-faint)" }}>
+          <span className="mono text-[10px]" style={{ color: "var(--ink-whisper)" }}>
             {prototype.html.length.toLocaleString()} B
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex overflow-hidden rounded-full border"
-            style={{ borderColor: "var(--line)" }}
+            className="flex overflow-hidden rounded-full"
+            style={{ border: "1px solid var(--seam-lit)" }}
           >
             {(["desktop", "phone"] as const).map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDevice(d)}
-                className="flex h-9 items-center px-4 text-[14px] font-medium transition-colors duration-150"
+                className="flex h-9 items-center px-4 text-[13px] font-medium transition-colors duration-150"
                 style={{
-                  background: device === d ? "var(--seam)" : "transparent",
-                  color: device === d ? "var(--ink)" : "var(--ink-faint)",
+                  background: device === d ? "var(--xai-orange-wash)" : "transparent",
+                  color: device === d ? "var(--xai-orange)" : "var(--ink-dim)",
                 }}
               >
                 {DEVICE_LABEL[d]}
@@ -97,16 +95,14 @@ export function PrototypeFrame({
           <button
             type="button"
             onClick={openFullScreen}
-            className="inline-flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
-            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            className="xai-btn-secondary inline-flex h-9 items-center px-4 text-[13px]"
           >
-            Open full screen
+            Full screen
           </button>
           <button
             type="button"
             onClick={download}
-            className="inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-opacity duration-150 hover:opacity-85"
-            style={{ background: "var(--ink)", color: "#0a0a0a" }}
+            className="xai-btn-primary inline-flex h-9 items-center px-4 text-[13px]"
           >
             Download HTML
           </button>
@@ -114,37 +110,21 @@ export function PrototypeFrame({
       </div>
 
       <div
-        className="panel mt-4 overflow-hidden"
-        style={{ background: "var(--panel)" }}
+        className="panel-xai mt-4 overflow-hidden"
       >
         <div
-          className="flex items-center gap-2 border-b px-4 py-2.5"
-          style={{ borderColor: "var(--seam)" }}
+          className="flex items-center gap-2 px-4 py-2.5"
+          style={{ borderBottom: "1px solid rgba(255,107,53,0.08)" }}
         >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ background: "var(--seam-lit)" }}
-          />
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ background: "var(--seam-lit)" }}
-          />
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ background: "var(--seam-lit)" }}
-          />
-          <span
-            className="mono ml-3 truncate text-[11px]"
-            style={{ color: "var(--ink-faint)" }}
-          >
+          <span className="h-2 w-2 rounded-full" style={{ background: "var(--abort)" }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: "var(--xai-orange)" }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: "var(--go)" }} />
+          <span className="mono ml-3 truncate text-[10px] uppercase tracking-[0.06em]" style={{ color: "var(--ink-dim)" }}>
             {title}
           </span>
         </div>
 
-        <div
-          className="flex justify-center p-0 sm:p-4"
-          style={{ background: "var(--void)" }}
-        >
+        <div className="flex justify-center p-0 sm:p-4" style={{ background: "var(--void)" }}>
           <iframe
             title={`${title} prototype`}
             srcDoc={renderable}
