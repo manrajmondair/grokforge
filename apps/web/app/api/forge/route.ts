@@ -40,8 +40,10 @@ function errorMessage(err: unknown): string {
 // Each phase runs on its own budget: an analyze start costs X search plus
 // several Grok calls, a build costs a long generation. Replays cost nothing
 // upstream, so they are exempt from both gates.
-const ANALYZE_PER_IP = { limit: 6, windowMs: 10 * 60_000 };
-const BUILD_CONCURRENCY = 3;
+// Raised for live demo headroom: several people driving the same surface off
+// one egress address must not gate each other.
+const ANALYZE_PER_IP = { limit: 100, windowMs: 10 * 60_000 };
+const BUILD_CONCURRENCY = 8;
 const BUILD_BUCKET = "forge:build";
 /** How long to tell a caller to wait when every build slot is busy. */
 const BUILD_RETRY_SEC = 30;

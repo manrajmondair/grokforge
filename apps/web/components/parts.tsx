@@ -28,12 +28,21 @@ export function SectionHeading({
     <div className="flex items-center gap-4">
       {code ? (
         <span
-          className="mono text-[11px]"
-          style={{ color: "var(--ink-whisper)" }}
+          className="mono flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold"
+          style={{
+            background: "var(--panel)",
+            color: "var(--ink-dim)",
+            border: "1px solid var(--seam)",
+          }}
         >
           {code}
         </span>
-      ) : null}
+      ) : (
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: "var(--ink)" }}
+        />
+      )}
       <span className="label">{children}</span>
       <div className="rule flex-1" />
     </div>
@@ -44,7 +53,7 @@ export function PostCard({ post, compact }: { post: XPost; compact?: boolean }) 
   return (
     <div className="flex items-start gap-3">
       <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
         style={{
           background: "var(--panel)",
           border: "1px solid var(--seam)",
@@ -55,8 +64,8 @@ export function PostCard({ post, compact }: { post: XPost; compact?: boolean }) 
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[14px] font-medium">{post.authorName}</span>
-          <span className="text-[14px]" style={{ color: "var(--ink-faint)" }}>
+          <span className="text-[14px] font-semibold">{post.authorName}</span>
+          <span className="text-[14px]" style={{ color: "var(--ink-dim)" }}>
             @{post.authorUsername}
           </span>
         </div>
@@ -69,8 +78,8 @@ export function PostCard({ post, compact }: { post: XPost; compact?: boolean }) 
           {post.text}
         </p>
         <div
-          className="mono mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px]"
-          style={{ color: "var(--ink-faint)" }}
+          className="mono mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[10px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-whisper)" }}
         >
           <span>{compactNumber(post.metrics.likes)} likes</span>
           <span>{compactNumber(post.metrics.replies)} replies</span>
@@ -96,7 +105,7 @@ export function VerdictBadge({ verdict }: { verdict: Verdict }) {
       <span
         aria-hidden
         className="h-2 w-2 shrink-0 rounded-full"
-        style={{ background: color }}
+        style={{ background: color, boxShadow: `0 0 8px ${color}` }}
       />
       <span
         className="display text-[22px] font-medium leading-none"
@@ -114,14 +123,14 @@ export function SignalCard({ signal }: { signal: DemandSignal }) {
     <article className="panel anim-rise p-5">
       <div className="flex items-baseline justify-between gap-3">
         <span
-          className="truncate text-[14px] font-medium"
+          className="truncate text-[14px] font-semibold"
           style={{ color: "var(--ink-dim)" }}
         >
           @{post.authorUsername}
         </span>
         <span
-          className="mono shrink-0 text-[12px]"
-          style={{ color: "var(--ink-faint)" }}
+          className="mono shrink-0 text-[10px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-whisper)" }}
         >
           {compactNumber(post.metrics.likes)} likes
         </span>
@@ -134,8 +143,8 @@ export function SignalCard({ signal }: { signal: DemandSignal }) {
       </p>
       {signal.relevance ? (
         <p
-          className="mt-3 border-l pl-3 text-[13px] leading-relaxed"
-          style={{ borderColor: "var(--seam)", color: "var(--ink-faint)" }}
+          className="mt-3 border-l-2 pl-3 text-[13px] leading-relaxed"
+          style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
         >
           {signal.relevance}
         </p>

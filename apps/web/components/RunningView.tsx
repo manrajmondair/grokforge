@@ -32,14 +32,14 @@ export function RunningView({ state }: { state: ForgeRunState }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span
-            className="anim-pulse inline-block h-2 w-2 rounded-full"
+            className="anim-pulse inline-block h-2.5 w-2.5 rounded-full"
             style={{ background: "var(--ink)" }}
           />
-          <span className="label">Forge running</span>
+          <span className="label">Forge Running</span>
         </div>
         <span
-          className="mono truncate text-[12px]"
-          style={{ color: "var(--ink-faint)" }}
+          className="mono truncate text-[11px] uppercase tracking-[0.06em]"
+          style={{ color: "var(--ink-whisper)" }}
         >
           {state.submittedUrl}
         </span>
@@ -52,12 +52,13 @@ export function RunningView({ state }: { state: ForgeRunState }) {
           <ol className="mt-6">
             {STAGES.map((stage) => {
               const s = state.stages[stage.id];
-              const rule =
-                s === "active"
-                  ? "var(--ink)"
-                  : s === "complete"
-                    ? "var(--seam-lit)"
-                    : "var(--seam)";
+              const isActive = s === "active";
+              const isDone = s === "complete";
+              const rule = isActive
+                ? "var(--ink)"
+                : isDone
+                  ? "var(--seam-lit)"
+                  : "var(--seam)";
               return (
                 <li key={stage.id} className="relative pb-6 pl-5">
                   <span
@@ -68,23 +69,24 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2">
                       <span
-                        className="mono text-[11px]"
-                        style={{ color: "var(--ink-whisper)" }}
+                        className="mono text-[10px] font-bold uppercase tracking-[0.08em]"
+                        style={{
+                          color: isActive ? "var(--ink)" : "var(--ink-whisper)",
+                        }}
                       >
                         {stage.code}
                       </span>
                       <span
-                        className="text-[15px] font-medium"
+                        className="text-[15px] font-semibold"
                         style={{
-                          color:
-                            s === "pending" ? "var(--ink-faint)" : "var(--ink)",
+                          color: s === "pending" ? "var(--ink-dim)" : "var(--ink)",
                         }}
                       >
                         {stage.title}
                       </span>
-                      {s === "complete" ? (
+                      {isDone ? (
                         <span
-                          className="ml-auto text-[13px] font-medium"
+                          className="mono ml-auto text-[10px] font-bold uppercase tracking-[0.08em]"
                           style={{ color: "var(--go)" }}
                         >
                           Done
@@ -94,15 +96,12 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     <p
                       className="mt-1 text-[13px] leading-snug"
                       style={{
-                        color:
-                          s === "pending"
-                            ? "var(--ink-whisper)"
-                            : "var(--ink-faint)",
+                        color: s === "pending" ? "var(--ink-whisper)" : "var(--ink-dim)",
                       }}
                     >
                       {stage.blurb}
                     </p>
-                    {s === "active" ? (
+                    {isActive ? (
                       <div
                         className="sweep mt-3 h-[2px] w-full rounded-full"
                         style={{ background: "var(--seam)" }}
@@ -130,7 +129,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             <section className="anim-rise">
               <SectionHeading code="02">Extracted idea</SectionHeading>
               <div className="panel mt-4 p-5">
-                <p className="text-balance text-[20px] font-medium leading-snug tracking-[-0.01em]">
+                <p className="text-balance text-[20px] font-bold leading-snug tracking-[-0.02em]">
                   {state.extraction.idea}
                 </p>
                 <div className="rule my-4" />
@@ -221,10 +220,14 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             <div
               ref={feedRef}
               className="scroll-thin panel mt-4 max-h-64 overflow-y-auto p-4"
+              style={{ background: "var(--panel)" }}
             >
               {state.feed.length === 0 ? (
-                <p className="mono text-[12px]" style={{ color: "var(--ink-faint)" }}>
-                  Awaiting first telemetry<span className="anim-blink">_</span>
+                <p className="mono text-[12px]" style={{ color: "var(--ink-dim)" }}>
+                  Awaiting first telemetry
+                  <span className="anim-blink" style={{ color: "var(--ink-dim)" }}>
+                    _
+                  </span>
                 </p>
               ) : (
                 <ul className="space-y-2">

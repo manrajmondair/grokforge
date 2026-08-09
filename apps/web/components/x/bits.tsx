@@ -1,4 +1,5 @@
 // Small shared pieces of the X shell: avatars and the action-row button.
+// Forge-owned avatars use the xAI orange (#FF6B35) accent.
 
 import type { ReactNode } from "react";
 import { IconAnvil } from "./icons";
@@ -28,7 +29,7 @@ export function Avatar({ name, seed, size = 40 }: AvatarProps) {
   );
 }
 
-/** @grokforge's own avatar — an anvil on X blue. */
+/** @grokforge's own avatar — anvil on xAI orange gradient. */
 export function ForgeAvatar({ size = 40 }: { size?: number }) {
   return (
     <span
@@ -37,7 +38,7 @@ export function ForgeAvatar({ size = 40 }: { size?: number }) {
       style={{
         width: size,
         height: size,
-        background: `linear-gradient(140deg, ${X.blue} 0%, ${X.blueDeep} 100%)`,
+        background: `linear-gradient(135deg, ${X.xaiOrange} 0%, #e55a2b 100%)`,
         color: X.white,
       }}
     >
@@ -76,7 +77,6 @@ export function RichText({ text }: { text: string }) {
   return (
     <>
       {text.split(ENTITY).map((part, index) =>
-        // The split keeps its capture groups, so every other chunk is a match.
         index % 2 === 1 ? (
           <span key={index} style={{ color: X.blue }}>
             {part}
@@ -89,13 +89,13 @@ export function RichText({ text }: { text: string }) {
   );
 }
 
-type Tone = "blue" | "green" | "red";
+type Tone = "blue" | "green" | "red" | "orange";
 
-// Written as literal class strings so Tailwind emits the hover variants.
 const TONE: Record<Tone, { text: string; wash: string }> = {
   blue: { text: "group-hover:text-[#1d9bf0]", wash: "group-hover:bg-[#1d9bf0]/10" },
   green: { text: "group-hover:text-[#00ba7c]", wash: "group-hover:bg-[#00ba7c]/10" },
   red: { text: "group-hover:text-[#f4212e]", wash: "group-hover:bg-[#f4212e]/10" },
+  orange: { text: "group-hover:text-[#ff6b35]", wash: "group-hover:bg-[#ff6b35]/10" },
 };
 
 interface ActionProps {
@@ -103,7 +103,6 @@ interface ActionProps {
   label: string;
   count?: string;
   tone?: Tone;
-  /** paints the resting state in the tone color — used by the Forge action */
   lit?: boolean;
   text?: string;
   onClick?: () => void;
@@ -125,7 +124,7 @@ export function Action({
       aria-label={label}
       onClick={onClick}
       className={`group -ml-2 flex items-center transition-colors ${palette.text}`}
-      style={{ color: lit ? X.blue : X.dim }}
+      style={{ color: lit ? X.xaiOrange : X.dim }}
     >
       <span
         className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${palette.wash}`}

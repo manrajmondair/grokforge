@@ -93,8 +93,10 @@ const X_EPOCH_MS = 1_288_834_974_657;
 
 // Throttles. These are product policy, not infrastructure limits: the point is
 // that one person cannot monopolize the forge and the forge cannot run away.
-const PER_AUTHOR_PER_HOUR = 3;
-const GLOBAL_PER_HOUR = 6;
+// Sized for a live audience — the single-pipeline queue below is what actually
+// paces the work, so these only stop a runaway, not a busy room.
+const PER_AUTHOR_PER_HOUR = 50;
+const GLOBAL_PER_HOUR = 60;
 const HOUR_MS = 60 * 60_000;
 
 // Network budgets. The forge is a two-phase SSE stream that legitimately runs

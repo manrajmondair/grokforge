@@ -16,12 +16,12 @@ const mono = Geist_Mono({
 
 
 export const metadata: Metadata = {
-  title: "Grok Forge",
-  description: "Every idea on X, stress-tested and built.",
+  title: "Grok Forge — The Build Layer for X",
+  description: "Post an idea. Build anything. Grok Forge turns ideas on X into real, working things.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({

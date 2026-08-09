@@ -1,7 +1,6 @@
 "use client";
 
-// Full-screen prototype viewer. Archived documents ship without the Tailwind
-// runtime — it is spliced back in at the moment the iframe receives the doc.
+// Full-screen prototype viewer with xAI-styled chrome.
 
 import { useEffect, useMemo } from "react";
 import { withPrototypeRuntime } from "@/lib/proto-runtime";
@@ -43,16 +42,20 @@ export default function PrototypeOverlay({
       aria-label={name}
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-8"
-      style={{ background: "rgba(0,0,0,0.86)", fontFamily: X.font }}
+      style={{ background: "rgba(0,0,0,0.88)", fontFamily: X.font }}
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="flex h-[86vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border"
-        style={{ borderColor: X.border, background: X.ground }}
+        className="flex h-[86vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl"
+        style={{
+          border: `1px solid ${X.xaiOrange}20`,
+          background: X.ground,
+          boxShadow: `0 0 40px rgba(255,107,53,0.06)`,
+        }}
       >
         <div
-          className="flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3"
-          style={{ borderColor: X.border }}
+          className="flex shrink-0 items-center justify-between gap-4 px-4 py-3"
+          style={{ borderBottom: `1px solid ${X.xaiOrange}15` }}
         >
           <div className="min-w-0">
             <p className="truncate text-[17px] font-bold" style={{ color: X.ink }}>

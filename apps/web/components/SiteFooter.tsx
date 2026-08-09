@@ -1,55 +1,62 @@
+/** The launch film, served straight from blob storage. */
 const FILM_URL =
   "https://ioliezcgafv1jtqw.public.blob.vercel-storage.com/film/launch.mp4";
 
-interface FooterColumn {
-  heading: string;
-  links: string[];
-}
-
-const COLUMNS: FooterColumn[] = [
+const COLUMNS = [
   {
     heading: "Product",
-    links: ["Launch film", "Forge a post", "Live specimens", "From the foundry"],
+    links: [
+      { label: "Forge a post", href: "#" },
+      { label: "Live specimens", href: "#specimens" },
+      { label: "Inside X", href: "/x" },
+      { label: "Launch film", href: FILM_URL },
+    ],
   },
   {
     heading: "Pipeline",
-    links: ["Fetch & extract", "Demand evidence", "Verdict", "Prototype"],
+    links: [
+      { label: "Understand", href: "#" },
+      { label: "Validate", href: "#" },
+      { label: "Build", href: "#" },
+    ],
   },
   {
     heading: "Stack",
-    links: ["Grok 4.20", "Grok Imagine", "X API v2"],
+    links: [
+      { label: "Grok 4.20", href: "https://x.ai" },
+      { label: "Grok Imagine", href: "https://x.ai" },
+      { label: "X API v2", href: "https://developer.x.com" },
+    ],
   },
   {
     heading: "Team",
-    links: ["Manraj", "Long", "Adarsh"],
+    links: [
+      { label: "Manraj", href: "https://x.com/manraj" },
+      { label: "Long", href: "https://x.com/long" },
+      { label: "Adarsh", href: "https://x.com/adarsh" },
+    ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer
-      className="w-full border-t"
-      style={{ borderColor: "var(--seam)" }}
-    >
-      <div className="mx-auto flex min-h-[440px] w-full max-w-6xl flex-col px-6 pb-12 pt-20">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
-          {COLUMNS.map((column) => (
-            <div key={column.heading}>
-              <h2
-                className="text-[13px] font-medium leading-[1.4]"
-                style={{ color: "var(--ink)" }}
-              >
-                {column.heading}
+    <footer className="border-t" style={{ borderColor: "var(--seam)" }}>
+      <div className="mx-auto flex min-h-[380px] w-full max-w-7xl flex-col px-6 pb-12 pt-16">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
+          {COLUMNS.map((col) => (
+            <div key={col.heading}>
+              <h2 className="text-[13px] font-medium" style={{ color: "var(--ink)" }}>
+                {col.heading}
               </h2>
-              <ul className="mt-4 space-y-2">
-                {column.links.map((link) => (
-                  <li key={link}>
+              <ul className="mt-3 space-y-2">
+                {col.links.map((link) => (
+                  <li key={link.label}>
                     <a
-                      href={link === "Launch film" ? FILM_URL : "#"}
-                      className="text-[13px] font-normal leading-[1.4] transition-colors duration-150 hover:text-[color:var(--ink)]"
+                      href={link.href}
+                      className="text-[13px] transition-colors hover:text-[color:var(--ink)]"
                       style={{ color: "var(--ink-dim)" }}
                     >
-                      {link}
+                      {link.label}
                     </a>
                   </li>
                 ))}
@@ -58,18 +65,12 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-auto pt-24">
-          <p
-            className="text-[13px] font-medium leading-[1.4]"
-            style={{ color: "var(--ink-whisper)" }}
-          >
-            Forged with Grok
-          </p>
-          <p
-            className="mt-3 text-[13px] leading-[1.4]"
-            style={{ color: "var(--ink-faint)" }}
-          >
+        <div className="mt-auto flex items-center justify-between pt-16">
+          <p className="text-[13px]" style={{ color: "var(--ink-whisper)" }}>
             Grok Forge — SpaceXAI Hackathon 2026
+          </p>
+          <p className="text-[13px]" style={{ color: "var(--ink-whisper)" }}>
+            Forged with Grok
           </p>
         </div>
       </div>

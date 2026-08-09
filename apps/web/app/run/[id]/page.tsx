@@ -24,12 +24,6 @@ export const dynamic = "force-dynamic";
  */
 const getRun = cache(loadRun);
 
-const VERDICT_LINE: Record<string, string> = {
-  build: "Demand is real and the build is tractable. Ship the narrow version.",
-  risky: "There is a there there, but the failure modes are load-bearing.",
-  skip: "The evidence does not support building this.",
-};
-
 export async function generateMetadata({
   params,
 }: {
@@ -63,42 +57,36 @@ export default async function RunPage({
     <div className="mx-auto w-full max-w-6xl px-6 pb-28 pt-24">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
-          <span className="label">Shared run</span>
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: accent, boxShadow: `0 0 8px ${accent}` }}
+          />
+          <span className="label">Shared Run</span>
         </div>
         <Link
           href="/"
-          className="inline-flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
-          style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+          className="inline-flex h-9 items-center rounded-full px-5 text-[13px] font-medium transition-opacity duration-150 hover:opacity-85"
+          style={{ background: "var(--ink)", color: "var(--void)" }}
         >
           Forge your own
         </Link>
       </div>
 
       {/* ---- verdict banner ---- */}
-      <section
-        className="anim-rise panel mt-8 overflow-hidden"
-        style={{ borderColor: "var(--seam)" }}
-      >
+      <section className="anim-rise panel mt-8 overflow-hidden">
         <div className="h-[3px] w-full" style={{ background: accent }} />
         <div className="flex flex-wrap items-center gap-10 p-8">
           <div className="min-w-[260px] flex-1">
             <h1
-              className="display text-[clamp(2.25rem,5vw,3.75rem)] font-medium leading-[1.0]"
+              className="display text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.0]"
               style={{ color: accent }}
             >
               {VERDICT_LABEL[validation.verdict]}
             </h1>
-            <p
-              className="mt-4 max-w-lg text-balance text-[16px] leading-relaxed"
-              style={{ color: "var(--ink-dim)" }}
-            >
-              {VERDICT_LINE[validation.verdict]}
-            </p>
             {spec ? (
               <div className="mt-6">
-                <span className="label">Working name</span>
-                <p className="mt-1.5 text-[24px] font-medium tracking-[-0.025em]">
+                <span className="label">Working Name</span>
+                <p className="mt-1.5 text-[24px] font-bold tracking-[-0.03em]">
                   {spec.name}
                 </p>
                 <p
@@ -109,7 +97,7 @@ export default async function RunPage({
                 </p>
               </div>
             ) : extraction ? (
-              <p className="mt-6 text-[18px] font-medium leading-snug">
+              <p className="mt-6 text-[18px] font-semibold leading-snug">
                 {extraction.idea}
               </p>
             ) : null}
@@ -132,7 +120,7 @@ export default async function RunPage({
       {/* ---- deliverable ---- */}
       {media?.kind === "video" && media.url ? (
         <section className="anim-rise mt-16">
-          <SectionHeading code="06">The concept film</SectionHeading>
+          <SectionHeading code="06">The Concept Film</SectionHeading>
           <div className="mt-5">
             <RunFilm
               url={media.url}
@@ -143,7 +131,7 @@ export default async function RunPage({
         </section>
       ) : prototype ? (
         <section className="anim-rise mt-16">
-          <SectionHeading code="06">The prototype</SectionHeading>
+          <SectionHeading code="06">The Prototype</SectionHeading>
           <div className="mt-5">
             <RunPrototype
               prototype={prototype}
@@ -153,12 +141,12 @@ export default async function RunPage({
         </section>
       ) : (
         <section className="anim-rise mt-16">
-          <SectionHeading code="06">No prototype</SectionHeading>
+          <SectionHeading code="06">No Prototype</SectionHeading>
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {skipped
-                ? "This run stopped before the build stage — the honest deliverable was the argument against building, not a demo."
-                : "The verdict said build, but this run finished without a prototype. The analysis below is what it produced."}
+                ? "The forge stopped before building. The analysis below is the output."
+                : "Verdict said build, but no prototype was generated this run."}
             </p>
           </div>
         </section>
@@ -181,10 +169,10 @@ export default async function RunPage({
             <p className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.feasibility.summary}
             </p>
-            <p className="mt-4 text-[13px]" style={{ color: "var(--ink-faint)" }}>
+            <p className="mt-4 text-[13px]" style={{ color: "var(--ink-dim)" }}>
               Weekend buildable:{" "}
               <span
-                className="font-medium"
+                className="font-bold"
                 style={{
                   color: validation.feasibility.weekendBuildable
                     ? "var(--go)"
@@ -201,13 +189,16 @@ export default async function RunPage({
       {/* ---- reply ---- */}
       {reply?.text ? (
         <section className="mt-16">
-          <SectionHeading code="07">The reply it shipped back</SectionHeading>
+          <SectionHeading code="07">The Reply It Shipped Back</SectionHeading>
           <div className="panel mt-4 max-w-2xl p-6">
             <p className="whitespace-pre-line text-[15px] leading-relaxed">
               {reply.text}
             </p>
             <div className="rule my-5" />
-            <span className="mono text-[12px]" style={{ color: "var(--ink-faint)" }}>
+            <span
+              className="mono text-[10px] uppercase tracking-[0.08em]"
+              style={{ color: "var(--ink-whisper)" }}
+            >
               {Array.from(reply.text).length} / 280
             </span>
           </div>
@@ -216,7 +207,7 @@ export default async function RunPage({
 
       {/* ---- source ---- */}
       <section className="mt-16">
-        <SectionHeading code="01">Source post</SectionHeading>
+        <SectionHeading code="01">Source Post</SectionHeading>
         <div className="panel mt-4 max-w-2xl p-5">
           <PostCard post={post} compact />
         </div>
@@ -226,9 +217,9 @@ export default async function RunPage({
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-block text-[13px] transition-colors duration-150 hover:text-[color:var(--ink)]"
-            style={{ color: "var(--ink-faint)" }}
+            style={{ color: "var(--ink-dim)" }}
           >
-            View on X
+            View on X →
           </a>
         ) : null}
       </section>

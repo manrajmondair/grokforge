@@ -2,7 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Universal Sans — licensed faces served from /fonts (kept out of the repo). */
+/*
+ * xAI Typography — the exact typefaces used on x.ai:
+ *   UniversalSans      — body text (400, 550)
+ *   UniversalSansDisplay — headlines (400, 550)
+ *   GeistMono           — code / data
+ */
 @font-face {
   font-family: universalSans;
   src: url("/fonts/us-text-400.woff2") format("woff2");
@@ -28,22 +33,32 @@
   font-display: swap;
 }
 
+/*
+ * xAI palette — black & white dominant, orange as a quiet accent.
+ *
+ * Primary text:   #FCFCFC
+ * Secondary text: #9E9E9E
+ * Background:     #000000
+ * Orange accent:  #FF6B35 — status dots, active indicators, one CTA only
+ */
+
 :root {
-  --void: #0a0a0a;
-  --panel: #1a1a1a;
-  --panel-lit: #202020;
+  --void: #000000;
+  --panel: #0a0a0a;
+  --panel-lit: #111111;
   --seam: rgba(255, 255, 255, 0.06);
-  --seam-lit: rgba(255, 255, 255, 0.14);
-  --line: #1f2228;
-  --ink: #ffffff;
-  --ink-dim: rgba(255, 255, 255, 0.5);
+  --seam-lit: rgba(255, 255, 255, 0.12);
+  --line: #1a1a1a;
+  --ink: #fcfcfc;
+  --ink-dim: #9e9e9e;
   --ink-faint: rgba(255, 255, 255, 0.4);
-  --ink-whisper: rgba(255, 255, 255, 0.25);
+  --ink-whisper: rgba(255, 255, 255, 0.2);
   --signal: #ffffff;
   --signal-soft: rgba(255, 255, 255, 0.12);
   --go: #4ade80;
   --hold: #fbbf24;
   --abort: #f87171;
+  --xai-orange: #ff6b35;
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -60,10 +75,9 @@ body {
   min-height: 100vh;
 }
 
-
 ::selection {
   background: #ffffff;
-  color: #0a0a0a;
+  color: #000000;
 }
 
 @layer components {
@@ -74,13 +88,13 @@ body {
 
   .display {
     font-family: universalSansDisplay, var(--font-sans), -apple-system, sans-serif;
-    font-weight: 500;
+    font-weight: 550;
     letter-spacing: -0.025em;
   }
 
   .label {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 550;
     line-height: 1.4;
     color: var(--ink-faint);
   }
@@ -169,7 +183,7 @@ body {
   animation: forge-blink 1.1s steps(1, end) infinite;
 }
 
-/* Indeterminate progress bar for the stage currently executing. */
+/* Indeterminate progress bar */
 .sweep {
   position: relative;
   overflow: hidden;
@@ -193,7 +207,7 @@ body {
   }
 }
 
-/* Scrollbars inside dark panels. */
+/* Scrollbars */
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--seam-lit) transparent;

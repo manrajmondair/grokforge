@@ -30,8 +30,15 @@ export interface RoadmapItem {
 /** Below this the thread is chatter, not a roadmap, and we say nothing. */
 const MIN_REPLIES = 5;
 const MAX_ITEMS = 5;
-/** Enough thread to see a pattern, short enough to stay one cheap call. */
-const MAX_CONSIDERED = 40;
+/**
+ * The bound on how much thread one call reasons over, and the only real lever on
+ * how long a user waits: measured against a live thread, 8 replies clustered in
+ * ~19s and 24 in ~38s, all of it reasoning tokens. 24 is where the supporter
+ * counts stop being anecdotes without pushing the call toward the client's
+ * patience. `fetchThreadReplies` hands them over loudest-first, so the ones that
+ * survive this cut are the ones the thread already agreed with.
+ */
+const MAX_CONSIDERED = 24;
 
 const MIN_SUBSTANCE_CHARS = 24;
 const MIN_SUBSTANCE_WORDS = 4;
@@ -39,6 +46,13 @@ const TITLE_MAX_CHARS = 60;
 const QUOTE_MAX_CHARS = 140;
 /** Long enough to carry the ask, short enough to keep the call cheap. */
 const REPLY_MAX_CHARS = 180;
+/**
+ * A quote has to read as somebody talking. The model will happily return a
+ * two-word fragment that is technically verbatim — "FlockHopper" — and it lands
+ * under the item as a non-sequitur, so anything this short is replaced with the
+ * reply it came from.
+ */
+const QUOTE_MIN_CHARS = 24;
 
 /** Leading @handles are addressing, not content — X prepends them on every reply. */
 const LEADING_HANDLES = /^(?:\s*@[A-Za-z0-9_]{1,15})+/;
@@ -62,7 +76,7 @@ function substance(text: string): string {
  * the model was never going to be trusted with anyway.
  */
 const ROADMAP_SYSTEM = `Cluster a reply thread into the product requests it makes.
-At most 5 clusters. Replies wanting the same thing are one cluster. Jokes, insults, bare agreement, and replies asking for nothing belong to no cluster.
+At most 5 clusters. Replies wanting the same thing are one cluster — prefer few broad clusters over many narrow ones, and a cluster of one is a last resort. Jokes, insults, bare agreement, and replies asking for nothing belong to no cluster.
 title: the request as an actionable change, 2-6 words, sentence case, no emoji.
 replyIds: every reply reference in this cluster, as given (r1, r2, …).
 sampleQuote: one short fragment copied verbatim from a reply in this cluster.
@@ -108,7 +122,7 @@ function pickQuote(proposed: string, members: string[]): string {
     .trim()
     .replace(/^["“”'']+|["“”'']+$/g, "");
 
-  if (clean.length >= 8) {
+  if (clean.length >= QUOTE_MIN_CHARS) {
     const probe = clean.toLowerCase().slice(0, 40);
     if (members.some((m) => m.toLowerCase().includes(probe))) {
       return clip(clean, QUOTE_MAX_CHARS);
@@ -116,7 +130,9 @@ function pickQuote(proposed: string, members: string[]): string {
   }
 
   const fallback =
-    members.filter((m) => m.length >= 20).sort((a, b) => a.length - b.length)[0] ??
+    members
+      .filter((m) => m.length >= QUOTE_MIN_CHARS)
+      .sort((a, b) => a.length - b.length)[0] ??
     members[0] ??
     "";
   return clip(fallback, QUOTE_MAX_CHARS);

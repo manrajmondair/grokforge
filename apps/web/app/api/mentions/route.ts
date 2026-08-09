@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 /** The handles the forge answers to (comma-separated, env-overridable). */
 const HANDLE = process.env.FORGE_HANDLES ?? "forgegrok,grokforge";
 
-// The watcher polls every 12s (5/min), so 12/min leaves room for a couple of
-// open tabs while still capping what a single address can spend of X's recent
-// search quota.
-const PER_IP = { limit: 12, windowMs: 60_000 };
+// The watcher polls every 12s (5/min). 120/min leaves room for a room full of
+// open tabs behind one egress address while still capping what that address can
+// spend of X's recent search quota.
+const PER_IP = { limit: 120, windowMs: 60_000 };
 
 // Thin proxy over recent search so the bearer token never reaches the client.
 // searchMentions never throws, so this route always answers 200 with a batch —

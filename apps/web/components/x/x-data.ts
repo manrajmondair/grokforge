@@ -1,6 +1,9 @@
 // Data layer for the /x surface: X's measured palette, the timeline model, and
 // the adapters that turn either a captured foundry run or a live pipeline run
 // into the same reply payload the thread renders.
+//
+// Two palettes live here. The X chrome keeps X's own measured colors; the
+// Forge-owned surfaces inside that chrome carry the xAI accent instead.
 
 import type {
   BuildSpec,
@@ -19,7 +22,7 @@ import type { FoundryEntry } from "@/lib/foundry";
 import { DEMO_POSTS } from "@/components/demo-posts";
 import type { ForgeRunState } from "@/components/useForgeRun";
 
-/** Measured from x.com — every color on this surface comes from here. */
+/** Measured from x.com — every color on the X chrome comes from here. */
 export const X = {
   ground: "#000000",
   border: "#2f3336",
@@ -46,6 +49,9 @@ export const X = {
   switchOff: "#3e4144",
   font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  /** the Forge accent inside the X shell — the one warm color on this surface */
+  xaiOrange: "#ff6b35",
+  xaiOrangeWash: "rgba(255,107,53,0.1)",
 } as const;
 
 export type Verdict = "build" | "risky" | "skip";
@@ -58,7 +64,7 @@ export const VERDICT_WORD: Record<Verdict, string> = {
 
 export const VERDICT_COLOR: Record<Verdict, string> = {
   build: X.success,
-  risky: X.warn,
+  risky: X.xaiOrange,
   skip: X.danger,
 };
 

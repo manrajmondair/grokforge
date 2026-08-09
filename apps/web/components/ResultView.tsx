@@ -20,12 +20,6 @@ const PrototypeFrame = dynamic(
 import { ReplyComposer } from "./ReplyComposer";
 import { BuildGraphSection } from "./BuildGraph";
 
-const VERDICT_LINE: Record<string, string> = {
-  build: "Demand is real and the build is tractable. Ship the narrow version.",
-  risky: "There is a there there, but the failure modes below are load-bearing.",
-  skip: "The evidence does not support building this. Here is the case against.",
-};
-
 export function ResultView({
   state,
   onReset,
@@ -58,16 +52,19 @@ export function ResultView({
   if (error && !validation) {
     return (
       <div className="mx-auto w-full max-w-2xl px-6 pb-24 pt-24">
-        <div className="panel anim-rise p-8">
+        <div
+          className="panel anim-rise p-8"
+          style={{ borderColor: "rgba(255,59,59,0.2)" }}
+        >
           <span className="label" style={{ color: "var(--abort)" }}>
-            Run aborted
+            Run Aborted
           </span>
           <p className="mt-4 text-[16px] leading-relaxed">{error}</p>
           <button
             type="button"
             onClick={onReset}
-            className="mt-8 inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-opacity hover:opacity-85"
-            style={{ background: "var(--ink)", color: "#0a0a0a" }}
+            className="mt-8 inline-flex h-9 items-center rounded-full px-5 text-[13px] font-medium transition-opacity duration-150 hover:opacity-85"
+            style={{ background: "var(--ink)", color: "var(--void)" }}
           >
             Start over
           </button>
@@ -85,16 +82,19 @@ export function ResultView({
     <div className="mx-auto w-full max-w-6xl px-6 pb-28 pt-24">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
-          <span className="label">Run complete</span>
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: accent, boxShadow: `0 0 8px ${accent}` }}
+          />
+          <span className="label">Run Complete</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {state.shareId ? (
             <button
               type="button"
               onClick={copyShareLink}
-              className="inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-colors hover:text-[color:var(--ink)]"
-              style={{ color: copied ? "var(--ink)" : "var(--ink-dim)" }}
+              className="inline-flex h-9 items-center rounded-full border px-4 text-[13px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
             >
               {copied ? "Copied" : "Copy share link"}
             </button>
@@ -102,8 +102,8 @@ export function ResultView({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
-            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            className="inline-flex h-9 items-center rounded-full px-5 text-[13px] font-medium transition-opacity duration-150 hover:opacity-85"
+            style={{ background: "var(--ink)", color: "var(--void)" }}
           >
             Forge another
           </button>
@@ -111,29 +111,20 @@ export function ResultView({
       </div>
 
       {/* ---- verdict banner ---- */}
-      <section
-        className="anim-rise panel mt-8 overflow-hidden"
-        style={{ borderColor: "var(--seam)" }}
-      >
+      <section className="anim-rise panel mt-8 overflow-hidden">
         <div className="h-[3px] w-full" style={{ background: accent }} />
         <div className="flex flex-wrap items-center gap-10 p-8">
           <div className="min-w-[260px] flex-1">
             <h2
-              className="display text-[clamp(2.25rem,5vw,3.75rem)] font-medium leading-[1.0]"
+              className="display text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.0]"
               style={{ color: accent }}
             >
               {VERDICT_LABEL[validation.verdict]}
             </h2>
-            <p
-              className="mt-4 max-w-lg text-balance text-[16px] leading-relaxed"
-              style={{ color: "var(--ink-dim)" }}
-            >
-              {VERDICT_LINE[validation.verdict]}
-            </p>
             {spec ? (
               <div className="mt-6">
-                <span className="label">Working name</span>
-                <p className="mt-1.5 text-[24px] font-medium tracking-[-0.025em]">
+                <span className="label">Working Name</span>
+                <p className="mt-1.5 text-[24px] font-bold tracking-[-0.03em]">
                   {spec.name}
                 </p>
                 <p
@@ -144,7 +135,7 @@ export function ResultView({
                 </p>
               </div>
             ) : extraction ? (
-              <p className="mt-6 text-[18px] font-medium leading-snug">
+              <p className="mt-6 text-[18px] font-semibold leading-snug">
                 {extraction.idea}
               </p>
             ) : null}
@@ -167,31 +158,29 @@ export function ResultView({
       {/* ---- prototype ---- */}
       {prototype && spec ? (
         <section className="anim-rise mt-16">
-          <SectionHeading code="06">The prototype</SectionHeading>
+          <SectionHeading code="06">The Prototype</SectionHeading>
           <div className="mt-5">
             <PrototypeFrame prototype={prototype} title={spec.name} />
           </div>
         </section>
       ) : skipped ? (
         <section className="anim-rise mt-16">
-          <SectionHeading code="06">No prototype</SectionHeading>
+          <SectionHeading code="06">No Prototype</SectionHeading>
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
-              The forge stopped before the build stage. A verdict of{" "}
-              <span style={{ color: accent }}>skip</span> means the honest
-              deliverable is the argument against building, not a demo. The
-              analysis below is the product.
+              Verdict was{" "}
+              <span style={{ color: accent }}>{validation.verdict}</span> — the forge
+              stopped before building. The analysis below is the output.
             </p>
           </div>
         </section>
       ) : (
         <section className="anim-rise mt-16">
-          <SectionHeading code="06">No prototype this run</SectionHeading>
+          <SectionHeading code="06">No Prototype This Run</SectionHeading>
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
-              The verdict said build, but prototype generation missed on this
-              attempt. The analysis and spec below stand — run it again for
-              another shot at the build.
+              Verdict said build, but no prototype was generated this run. The
+              analysis and spec below still stand — try again.
             </p>
           </div>
         </section>
@@ -214,10 +203,10 @@ export function ResultView({
             <p className="text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.feasibility.summary}
             </p>
-            <p className="mt-4 text-[13px]" style={{ color: "var(--ink-faint)" }}>
+            <p className="mt-4 text-[13px]" style={{ color: "var(--ink-dim)" }}>
               Weekend buildable:{" "}
               <span
-                className="font-medium"
+                className="font-bold"
                 style={{
                   color: validation.feasibility.weekendBuildable
                     ? "var(--go)"
@@ -237,7 +226,7 @@ export function ResultView({
           <SectionHeading>Risks, worst first</SectionHeading>
           <ol className="panel mt-4 divide-y" style={{ borderColor: "var(--seam)" }}>
             {validation.risks.length === 0 ? (
-              <li className="p-5 text-[15px]" style={{ color: "var(--ink-faint)" }}>
+              <li className="p-5 text-[15px]" style={{ color: "var(--ink-dim)" }}>
                 No blocking risks identified.
               </li>
             ) : (
@@ -248,7 +237,7 @@ export function ResultView({
                   style={{ borderColor: "var(--seam)" }}
                 >
                   <span
-                    className="mono mt-[3px] shrink-0 text-[11px] font-medium"
+                    className="mono mt-[3px] shrink-0 text-[10px] font-bold uppercase tracking-[0.08em]"
                     style={{
                       color: i === 0 ? "var(--abort)" : "var(--ink-whisper)",
                     }}
@@ -265,7 +254,7 @@ export function ResultView({
         </div>
 
         <div>
-          <SectionHeading>Build this first</SectionHeading>
+          <SectionHeading>Build This First</SectionHeading>
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed">
               {validation.mvpRecommendation}
@@ -273,7 +262,7 @@ export function ResultView({
             {spec?.coreFeatures?.length ? (
               <>
                 <div className="rule my-5" />
-                <span className="label">Core features</span>
+                <span className="label">Core Features</span>
                 <ul className="mt-3 space-y-2">
                   {spec.coreFeatures.map((f, i) => (
                     <li
@@ -281,10 +270,7 @@ export function ResultView({
                       className="flex gap-3 text-[14px] leading-relaxed"
                       style={{ color: "var(--ink-dim)" }}
                     >
-                      <span
-                        className="shrink-0"
-                        style={{ color: "var(--ink-whisper)" }}
-                      >
+                      <span className="shrink-0" style={{ color: "var(--ink-dim)" }}>
                         —
                       </span>
                       {f}
@@ -314,7 +300,7 @@ export function ResultView({
       {/* ---- reply ---- */}
       {reply ? (
         <section className="mt-16">
-          <SectionHeading code="07">Ship it back</SectionHeading>
+          <SectionHeading code="07">Ship It Back</SectionHeading>
           <div className="mt-4 max-w-2xl">
             <ReplyComposer reply={reply} post={post} />
           </div>
@@ -324,7 +310,7 @@ export function ResultView({
       {/* ---- source ---- */}
       {post ? (
         <section className="mt-16">
-          <SectionHeading code="01">Source post</SectionHeading>
+          <SectionHeading code="01">Source Post</SectionHeading>
           <div className="panel mt-4 max-w-2xl p-5">
             <PostCard post={post} compact />
           </div>

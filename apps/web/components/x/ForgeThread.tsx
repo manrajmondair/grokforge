@@ -38,7 +38,7 @@ function ThreadHead({ stamp }: { stamp: string }) {
       <span className="font-bold" style={{ color: X.ink }}>
         {GROKFORGE.name}
       </span>
-      <span aria-hidden style={{ color: X.blue }}>
+      <span aria-hidden style={{ color: X.xaiOrange }}>
         <IconVerified size={17} />
       </span>
       <span className="truncate" style={{ color: X.dim }}>
@@ -55,16 +55,22 @@ function ThreadHead({ stamp }: { stamp: string }) {
 interface ChipProps {
   label: string;
   onClick: () => void;
+  /** the card's one primary action, which carries the orange accent */
+  accent?: boolean;
 }
 
 /** One rich-card action. 13px, medium, dim until the pointer finds it. */
-function Chip({ label, onClick }: ChipProps) {
+function Chip({ label, onClick, accent = false }: ChipProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 text-[13px] leading-4 tracking-[0.02em] transition-colors hover:text-[#e7e9ea]"
-      style={{ color: X.dim, fontWeight: 500 }}
+      className={
+        accent
+          ? "shrink-0 text-[13px] leading-4 tracking-[0.02em] transition-opacity hover:opacity-80"
+          : "shrink-0 text-[13px] leading-4 tracking-[0.02em] transition-colors hover:text-[#e7e9ea]"
+      }
+      style={{ color: accent ? X.xaiOrange : X.dim, fontWeight: accent ? 700 : 500 }}
     >
       {label}
     </button>
@@ -154,7 +160,7 @@ export function ForgeThread({
             <span
               aria-hidden
               className="h-2 w-2 shrink-0 rounded-full"
-              style={{ background: tone }}
+              style={{ background: tone, boxShadow: `0 0 6px ${tone}` }}
             />
             <span style={{ color: X.dim }}>
               Verdict:{" "}
@@ -166,7 +172,7 @@ export function ForgeThread({
 
           {reply.hasPrototype ? (
             <div
-              className="mt-3 overflow-hidden rounded-2xl border"
+              className="mt-3 overflow-hidden rounded-2xl border transition-shadow hover:shadow-[0_0_20px_rgba(255,107,53,0.06)]"
               style={{ borderColor: X.border }}
             >
               <button
@@ -209,7 +215,7 @@ export function ForgeThread({
                 className="flex items-center gap-2 overflow-x-auto border-t px-3 py-2"
                 style={{ borderColor: X.border }}
               >
-                <Chip label="LIVE APP" onClick={onOpenPrototype} />
+                <Chip label="LIVE APP" onClick={onOpenPrototype} accent />
                 <Hairline />
                 <Chip label="CODE" onClick={onDownloadCode} />
                 <Hairline />
@@ -232,7 +238,7 @@ export function ForgeThread({
             <button
               type="button"
               onClick={openFork}
-              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-bold leading-4 transition-colors hover:border-[#1d9bf0] hover:bg-[rgba(29,155,240,0.1)] hover:text-[#1d9bf0]"
+              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-bold leading-4 transition-colors hover:border-[#ff6b35] hover:bg-[rgba(255,107,53,0.1)] hover:text-[#ff6b35]"
               style={{ borderColor: X.border, color: X.dim }}
             >
               <IconFork size={14} />

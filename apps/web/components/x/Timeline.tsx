@@ -1,6 +1,7 @@
 "use client";
 
 // The center column: X's sticky header, the standing composer, and the rows.
+// Forge-owned views (Forge, Builds) title in the orange accent; Home stays X's.
 
 import type { ReactNode } from "react";
 import type { ForgeRunState } from "@/components/useForgeRun";
@@ -32,9 +33,7 @@ interface TimelineProps {
   runPostId: string | null;
   runState: ForgeRunState;
   runErrors: Record<string, string>;
-  /** client clock for relative stamps; null until the shell has mounted */
   now: number | null;
-  /** the mention card, folded into the feed on screens without a right rail */
   mentionStrip: ReactNode;
   /** finished and in-flight forks, keyed by the post they hang under */
   forkThreads: Record<string, ForkThread[]>;
@@ -78,6 +77,7 @@ export function Timeline({
   onFork,
 }: TimelineProps) {
   const forgedOnly = view === "forge" || tab === "following";
+  const isForgeView = view === "forge";
   const buildsView = view === "builds";
 
   if (buildsView) {
@@ -91,7 +91,10 @@ export function Timeline({
           style={{ background: "rgba(0,0,0,0.65)", borderColor: X.border }}
         >
           <div className="flex h-[53px] flex-col justify-center px-4">
-            <h1 className="text-[20px] font-extrabold leading-6" style={{ color: X.ink }}>
+            <h1
+              className="text-[20px] font-extrabold leading-6"
+              style={{ color: X.xaiOrange }}
+            >
               Builds
             </h1>
             <p className="text-[13px] leading-4" style={{ color: X.dim }}>
@@ -116,8 +119,11 @@ export function Timeline({
         style={{ background: "rgba(0,0,0,0.65)" }}
       >
         <div className="flex h-[53px] items-center px-4">
-          <h1 className="text-[20px] font-extrabold" style={{ color: X.ink }}>
-            {view === "forge" ? "Forge" : "Home"}
+          <h1
+            className="text-[20px] font-extrabold"
+            style={{ color: isForgeView ? X.xaiOrange : X.ink }}
+          >
+            {isForgeView ? "Forge" : "Home"}
           </h1>
         </div>
         <div className="flex border-b" style={{ borderColor: X.border }}>
@@ -140,7 +146,7 @@ export function Timeline({
                   <span
                     aria-hidden
                     className="absolute bottom-0 h-1 w-14 rounded-full"
-                    style={{ background: X.blue }}
+                    style={{ background: isForgeView ? X.xaiOrange : X.blue }}
                   />
                 ) : null}
               </button>

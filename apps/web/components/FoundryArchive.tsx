@@ -19,7 +19,7 @@ const VERDICT_WORD: Record<FoundryEntry["verdict"], string> = {
 function VerdictChip({ verdict }: { verdict: FoundryEntry["verdict"] }) {
   return (
     <span
-      className="flex shrink-0 items-center gap-2 text-[13px]"
+      className="mono flex shrink-0 items-center gap-2 text-[10px] uppercase tracking-[0.08em]"
       style={{ color: "var(--ink-dim)" }}
     >
       <span
@@ -61,10 +61,7 @@ function EntryBody({ entry }: { entry: FoundryEntry }) {
         <VerdictChip verdict={entry.verdict} />
       </div>
 
-      <p
-        className="mt-4 truncate text-[13px]"
-        style={{ color: "var(--ink-faint)" }}
-      >
+      <p className="mt-4 truncate text-[13px]" style={{ color: "var(--ink-dim)" }}>
         @{entry.post.authorUsername}
       </p>
     </>
@@ -99,7 +96,13 @@ export function FoundryArchive() {
   return (
     <section className="anim-rise mt-24" style={{ animationDelay: "180ms" }}>
       <div className="h-px w-full" style={{ background: "var(--seam)" }} />
-      <p className="label mt-10">From the foundry</p>
+      <div className="mt-10 flex items-center gap-3">
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: "var(--xai-orange)" }}
+        />
+        <span className="label">From the Foundry</span>
+      </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {FOUNDRY.map((entry) =>
@@ -108,8 +111,7 @@ export function FoundryArchive() {
               key={entry.slug}
               type="button"
               onClick={() => setOpen(entry)}
-              className="panel p-5 text-left transition-colors duration-150 hover:bg-[color:var(--panel-lit)]"
-              style={{ borderColor: "var(--seam)" }}
+              className="panel p-5 text-left transition-all duration-200 hover:bg-[color:var(--panel-lit)]"
             >
               <EntryBody entry={entry} />
             </button>
@@ -121,8 +123,8 @@ export function FoundryArchive() {
             >
               <EntryBody entry={entry} />
               <p
-                className="mt-3 text-[13px]"
-                style={{ color: "var(--ink-faint)" }}
+                className="mono mt-3 text-[10px] uppercase tracking-[0.08em]"
+                style={{ color: "var(--ink-whisper)" }}
               >
                 No prototype — skipped
               </p>
@@ -138,7 +140,7 @@ export function FoundryArchive() {
           aria-label={open.name}
           onClick={close}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
-          style={{ background: "rgba(0,0,0,0.8)" }}
+          style={{ background: "rgba(0,0,0,0.85)" }}
         >
           <div
             onClick={(event) => event.stopPropagation()}
@@ -157,7 +159,7 @@ export function FoundryArchive() {
                 </span>
                 <span
                   className="block truncate text-[13px]"
-                  style={{ color: "var(--ink-faint)" }}
+                  style={{ color: "var(--ink-dim)" }}
                 >
                   {open.tagline}
                 </span>
@@ -165,7 +167,7 @@ export function FoundryArchive() {
               <button
                 type="button"
                 onClick={close}
-                className="inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+                className="inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-[13px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
                 style={{ borderColor: "var(--line)", color: "var(--ink)" }}
               >
                 Close

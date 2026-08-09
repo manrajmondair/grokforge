@@ -23,10 +23,10 @@ export const dynamic = "force-dynamic";
 /** X posts are code points, not UTF-16 units. */
 const CHAR_LIMIT = 280;
 
-// Five published replies per address per ten minutes. This gates *posting*,
+// Sixty published replies per address per ten minutes. This gates *posting*,
 // not requesting: a malformed body or a missing confirmation is rejected
 // before a token is spent, so fixing a typo never costs someone their budget.
-const PER_IP = { limit: 5, windowMs: 10 * 60_000 };
+const PER_IP = { limit: 60, windowMs: 10 * 60_000 };
 
 /**
  * Upstream outcomes mapped to something a caller can act on.

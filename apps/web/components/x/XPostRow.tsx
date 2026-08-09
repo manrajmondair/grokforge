@@ -2,6 +2,7 @@
 
 // One timeline post, plus everything that can hang off it: the @grokforge
 // composer, a live run strip, and the forged reply thread.
+// Forge action uses xAI orange tone.
 
 import type { ForgeRunState } from "@/components/useForgeRun";
 import { Action, Avatar, RichText } from "./bits";
@@ -30,14 +31,12 @@ import {
 
 export interface XPostRowProps {
   item: TimelineItem;
-  /** captured or freshly forged reply, when one exists */
   reply: ForgeReply | null;
   threadOpen: boolean;
   composing: boolean;
   running: boolean;
   runState: ForgeRunState | null;
   runError: string | null;
-  /** client clock for relative stamps; null until the shell has mounted */
   now: number | null;
   /** forks of this post's build, oldest first */
   forks: ForkThread[];
@@ -83,8 +82,6 @@ export function XPostRow({
   const seed = seedOf(post.id);
   const handle = post.authorUsername;
   const name = displayName(post.authorName, handle);
-  // Before mount the absolute date is the only stamp both sides can agree on;
-  // the relative one takes over on the client's first paint.
   const stamp = now === null ? postDate(post.createdAt) : xTimeAgo(post.createdAt, now);
 
   return (
@@ -136,7 +133,7 @@ export function XPostRow({
               type="button"
               onClick={onToggleThread}
               className="mt-1.5 text-[15px] leading-5 hover:underline"
-              style={{ color: X.blue }}
+              style={{ color: X.xaiOrange }}
             >
               Show Grok Forge&apos;s reply
             </button>
@@ -162,8 +159,6 @@ export function XPostRow({
               count={xCount(post.metrics.likes)}
               tone="red"
             />
-            {/* The narrowest phones cannot hold five actions and the Forge
-                affordance at once — views is the one X itself sheds first. */}
             <span className="hidden min-[500px]:block">
               <Action
                 icon={<IconViews />}
@@ -176,7 +171,7 @@ export function XPostRow({
               icon={<IconAnvil size={19} />}
               label="Forge this post"
               text="Forge"
-              tone="blue"
+              tone="orange"
               lit
               onClick={onCompose}
             />
@@ -184,11 +179,6 @@ export function XPostRow({
         </div>
       </div>
 
-      {/* Everything between the post and its reply sits on the same 2px rail
-          the avatar column draws: left 35px puts its center on 36px, which is
-          the 16px gutter plus half of the 40px avatar. A run strip has no
-          avatar of its own, so the rail carries straight through it; the
-          composer draws its own segment and stops at the viewer's avatar. */}
       {connected ? (
         <div className="relative">
           {running || runError ? (
@@ -257,7 +247,7 @@ export function XPostRow({
           type="button"
           onClick={onToggleThread}
           className="w-full px-4 pb-3 pl-[68px] text-left text-[15px] leading-5 hover:underline"
-          style={{ color: X.blue }}
+          style={{ color: X.xaiOrange }}
         >
           Hide reply
         </button>
@@ -266,7 +256,6 @@ export function XPostRow({
   );
 }
 
-/** Placeholder state for an error strip on a run that never produced stages. */
 const EMPTY_RUN = {
   phase: "result",
   submittedUrl: "",
