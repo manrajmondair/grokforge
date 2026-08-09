@@ -95,7 +95,8 @@ export function PrototypeFrame({
           <button
             type="button"
             onClick={openFullScreen}
-            className="rounded-full border font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]" style={{ borderColor: "var(--line)", color: "var(--ink)" }} inline-flex h-9 items-center px-4 text-[13px]"
+            className="inline-flex h-9 items-center rounded-full border px-4 text-[13px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
           >
             Full screen
           </button>
