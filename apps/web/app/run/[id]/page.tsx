@@ -19,9 +19,9 @@ export const dynamic = "force-dynamic";
 const getRun = cache(loadRun);
 
 const VERDICT_LINE: Record<string, string> = {
-  build: "Demand is real and the build is tractable. Ship the narrow version.",
-  risky: "There is a there there, but the failure modes are load-bearing.",
-  skip: "The evidence does not support building this.",
+  build: "Demand is real. The build is tractable. Ship the narrow version.",
+  risky: "Signal exists, but these risks will kill it if you ignore them.",
+  skip: "The evidence says no. Here is why.",
 };
 
 export async function generateMetadata({
@@ -136,8 +136,8 @@ export default async function RunPage({
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {skipped
-                ? "This run stopped before the build stage — the honest deliverable was the argument against building, not a demo."
-                : "The verdict said build, but this run finished without a prototype."}
+                ? "The forge stopped before building. The analysis below is the output."
+                : "Verdict said build, but no prototype was generated this run."}
             </p>
           </div>
         </section>

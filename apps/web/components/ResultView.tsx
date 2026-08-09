@@ -20,9 +20,9 @@ const PrototypeFrame = dynamic(
 import { ReplyComposer } from "./ReplyComposer";
 
 const VERDICT_LINE: Record<string, string> = {
-  build: "Demand is real and the build is tractable. Ship the narrow version.",
-  risky: "There is a there there, but the failure modes below are load-bearing.",
-  skip: "The evidence does not support building this. Here is the case against.",
+  build: "Demand is real. The build is tractable. Ship the narrow version.",
+  risky: "Signal exists, but these risks will kill it if you ignore them.",
+  skip: "The evidence says no. Here is why.",
 };
 
 export function ResultView({
@@ -171,9 +171,9 @@ export function ResultView({
           <SectionHeading code="06">No Prototype</SectionHeading>
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
-              The forge stopped before the build stage. A verdict of{" "}
-              <span style={{ color: accent }}>{validation.verdict}</span> means the honest
-              deliverable is the argument against building, not a demo.
+              Verdict was{" "}
+              <span style={{ color: accent }}>{validation.verdict}</span> — the forge
+              stopped before building. The analysis below is the output.
             </p>
           </div>
         </section>
@@ -182,8 +182,8 @@ export function ResultView({
           <SectionHeading code="06">No Prototype This Run</SectionHeading>
           <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
-              The verdict said build, but prototype generation missed on this
-              attempt. The analysis and spec below stand — run it again.
+              Verdict said build, but no prototype was generated this run.
+              The analysis and spec below still stand — try again.
             </p>
           </div>
         </section>

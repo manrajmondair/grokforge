@@ -1,8 +1,36 @@
 const COLUMNS = [
-  { heading: "Product", links: ["Forge a post", "Live specimens", "From the foundry"] },
-  { heading: "Pipeline", links: ["Fetch & extract", "Demand evidence", "Verdict", "Prototype"] },
-  { heading: "Stack", links: ["Grok 4.20", "Grok Imagine", "X API v2"] },
-  { heading: "Team", links: ["Manraj", "Long", "Adarsh"] },
+  {
+    heading: "Product",
+    links: [
+      { label: "Forge a post", href: "#" },
+      { label: "Live specimens", href: "#specimens" },
+      { label: "Inside X", href: "/x" },
+    ],
+  },
+  {
+    heading: "Pipeline",
+    links: [
+      { label: "Understand", href: "#" },
+      { label: "Validate", href: "#" },
+      { label: "Build", href: "#" },
+    ],
+  },
+  {
+    heading: "Stack",
+    links: [
+      { label: "Grok 4.20", href: "https://x.ai" },
+      { label: "Grok Imagine", href: "https://x.ai" },
+      { label: "X API v2", href: "https://developer.x.com" },
+    ],
+  },
+  {
+    heading: "Team",
+    links: [
+      { label: "Manraj", href: "https://x.com/manraj" },
+      { label: "Long", href: "https://x.com/long" },
+      { label: "Adarsh", href: "https://x.com/adarsh" },
+    ],
+  },
 ];
 
 export function SiteFooter() {
@@ -17,13 +45,13 @@ export function SiteFooter() {
               </h2>
               <ul className="mt-3 space-y-2">
                 {col.links.map((link) => (
-                  <li key={link}>
+                  <li key={link.label}>
                     <a
-                      href="#"
+                      href={link.href}
                       className="text-[13px] transition-colors hover:text-[color:var(--ink)]"
                       style={{ color: "var(--ink-dim)" }}
                     >
-                      {link}
+                      {link.label}
                     </a>
                   </li>
                 ))}
@@ -32,7 +60,7 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-auto pt-16 flex items-center justify-between">
+        <div className="mt-auto flex items-center justify-between pt-16">
           <p className="text-[13px]" style={{ color: "var(--ink-whisper)" }}>
             Grok Forge — SpaceXAI Hackathon 2026
           </p>

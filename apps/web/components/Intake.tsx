@@ -81,11 +81,11 @@ export function Intake({ onSubmit }: IntakeProps) {
                 Inside X
               </a>
               <a
-                href="#"
+                href="#specimens"
                 className="text-[14px] transition-colors hover:text-[color:var(--ink)]"
                 style={{ color: "var(--ink-dim)" }}
               >
-                Foundry
+                Specimens
               </a>
               <button
                 type="button"
@@ -301,7 +301,7 @@ export function Intake({ onSubmit }: IntakeProps) {
       </section>
 
       {/* ══════════ SPECIMENS ══════════ */}
-      <section className="border-t" style={{ borderColor: "var(--seam)" }}>
+      <section id="specimens" className="border-t scroll-mt-16" style={{ borderColor: "var(--seam)" }}>
         <div className="mx-auto max-w-7xl px-6 py-24">
           <p className="mono text-[12px] uppercase tracking-wider" style={{ color: "var(--ink-dim)" }}>
             Live specimens
