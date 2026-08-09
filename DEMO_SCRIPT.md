@@ -12,6 +12,8 @@
 
 ---
 
+Hey everyone, I'm Adarsh, this is Raj and Long, and we built Grok Forge.
+
 X has a billion ideas and zero execution.
 
 Right now, if you open X, you'll find thousands of posts that say "someone should build this." An app for tracking cameras. A sidebar-only task manager. A way to spend your startup equity on groceries. These posts get hundreds of likes, dozens of replies — real people saying "I'd use this" — and then nothing happens. The conversation ends at conversation.
