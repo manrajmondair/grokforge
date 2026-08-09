@@ -107,6 +107,31 @@ export function IconProfile({ size = 26, className }: GlyphProps) {
   );
 }
 
+/** The Builds tab mark: a four-up grid of artifacts. */
+export function IconGrid({ size = 26, className }: GlyphProps) {
+  return (
+    <svg {...frame(size)} className={className} {...STROKE}>
+      <rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.8" />
+      <rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.8" />
+      <rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.8" />
+      <rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.8" />
+    </svg>
+  );
+}
+
+/** Fork: one build branching into another. */
+export function IconFork({ size = 15, className }: GlyphProps) {
+  return (
+    <svg {...frame(size)} className={className} {...STROKE} strokeWidth={2}>
+      <circle cx="6.4" cy="5" r="2.4" />
+      <circle cx="17.6" cy="5" r="2.4" />
+      <circle cx="12" cy="19" r="2.4" />
+      <path d="M6.4 7.4v1.8a2.6 2.6 0 0 0 2.6 2.6h6a2.6 2.6 0 0 0 2.6-2.6V7.4" />
+      <path d="M12 11.8v4.8" />
+    </svg>
+  );
+}
+
 export function IconMore({ size = 24, className }: GlyphProps) {
   return (
     <svg {...frame(size)} className={className} fill="currentColor">

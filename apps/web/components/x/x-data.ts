@@ -2,7 +2,17 @@
 // the adapters that turn either a captured foundry run or a live pipeline run
 // into the same reply payload the thread renders.
 
-import type { XPost } from "@forge/artifact-schema";
+import type {
+  BuildSpec,
+  ForgeRunResult,
+  IdeaExtraction,
+  ValidationReport,
+  XPost,
+} from "@forge/artifact-schema";
+// Deep path on purpose: the @forge/builders barrel re-exports the server-only
+// generators, and this module is pulled into the client graph. `html.ts` has no
+// imports of its own — see lib/proto-runtime.ts for the same reasoning.
+import { toFilename } from "@forge/builders/src/html";
 // Type-only: the 2MB capture archive must never enter the client graph. The
 // server component at /x reads it and hands down the light index below.
 import type { FoundryEntry } from "@/lib/foundry";
@@ -65,6 +75,22 @@ export interface ForgeReply {
   slug: string | null;
   prototypeHtml: string | null;
   heroDataUri: string | null;
+  /** the file this build ships as — the name the CODE chip downloads it under */
+  filename: string;
+  /** the source post: real on a live run, reconstructed for a capture */
+  post: XPost | null;
+  /**
+   * Full pipeline detail. Present on a live run; null on an archived capture,
+   * which keeps only its verdict, its copy and its prototype. `specFor` and
+   * `toResult` reconstruct what a fork or the docs panel needs from either.
+   */
+  spec: BuildSpec | null;
+  validation: ValidationReport | null;
+  extraction: IdeaExtraction | null;
+  /** 1 for the original build, 2+ for a fork of it */
+  version: number;
+  /** the instruction that produced this fork; null on an original */
+  forkedFrom: string | null;
 }
 
 /**
@@ -116,7 +142,7 @@ export const GROKFORGE = {
 
 // ---------- adapters ----------
 
-function fromCapture(capture: CaptureLite): ForgeReply {
+function fromCapture(capture: CaptureLite, post: XPost): ForgeReply {
   return {
     replyText: capture.replyText,
     verdict: capture.verdict,
@@ -127,23 +153,269 @@ function fromCapture(capture: CaptureLite): ForgeReply {
     slug: capture.slug,
     prototypeHtml: null,
     heroDataUri: null,
+    filename: toFilename(capture.name),
+    post,
+    spec: null,
+    validation: null,
+    extraction: null,
+    version: 1,
+    forkedFrom: null,
   };
 }
 
+/** Lineage for a forked build — a version number and the instruction behind it. */
+export interface ForkLineage {
+  version: number;
+  instruction: string;
+}
+
+/**
+ * A fork ships next to the build it came from, so its download must not collide
+ * with V1's. The generator names the file after the spec, and a fork that kept
+ * its name — the common case, since identity is preserved deliberately — would
+ * otherwise produce byte-for-byte the same filename.
+ */
+function versionedFilename(filename: string, version: number): string {
+  if (version <= 1) return filename;
+  const dot = filename.lastIndexOf(".");
+  return dot > 0
+    ? `${filename.slice(0, dot)}-v${version}${filename.slice(dot)}`
+    : `${filename}-v${version}`;
+}
+
 /** Snapshot a finished live run, or null when it produced nothing to show. */
-export function fromRunState(state: ForgeRunState): ForgeReply | null {
+export function fromRunState(
+  state: ForgeRunState,
+  lineage?: ForkLineage,
+): ForgeReply | null {
   const validation = state.validation;
   if (!validation) return null;
+  const name = state.spec?.name ?? "Prototype";
+  const version = lineage?.version ?? 1;
   return {
     replyText: state.reply?.text ?? validation.mvpRecommendation ?? "",
     verdict: validation.verdict,
     score: validation.score,
-    name: state.spec?.name ?? "Prototype",
+    name,
     tagline: state.spec?.tagline ?? validation.demand.summary,
     hasPrototype: Boolean(state.prototype?.html),
     slug: null,
     prototypeHtml: state.prototype?.html ?? null,
     heroDataUri: state.heroImage?.dataUri ?? null,
+    filename: versionedFilename(
+      state.prototype?.filename ?? toFilename(name),
+      version,
+    ),
+    post: state.post,
+    spec: state.spec,
+    validation,
+    extraction: state.extraction,
+    version,
+    forkedFrom: lineage?.instruction ?? null,
+  };
+}
+
+// ---------- reconstruction ----------
+//
+// A live run carries its whole pipeline. An archived capture keeps only what it
+// needed to render — verdict, copy, prototype — so the two paths below rebuild
+// the rest from what a capture does have, which is what lets FOUNDRY entries be
+// forked and documented on exactly the same code path as a fresh run.
+
+const HEADING = /<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/gi;
+const BUTTON = /<button\b[^>]*>([\s\S]*?)<\/button>/gi;
+const CLICKABLE = /<(div|span|a|li)\b[^>]*\bonclick=[^>]*>([\s\S]*?)<\/\1>/gi;
+/**
+ * These prototypes render half their markup from JS template literals, so the
+ * element scans below have to run over the document's own markup only —
+ * otherwise `${board.name}` inside a script is read as a control label.
+ */
+const CODE_BLOCK = /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi;
+/** A fragment of an unevaluated template literal, not a rendered label. */
+const TEMPLATE_FRAGMENT = /[${}]/;
+const ENTITY: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&nbsp;": " ",
+};
+
+function plainText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (match) => ENTITY[match] ?? " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Chrome that every app carries regardless of what it does. A label from this
+ * set names no capability, so it is never offered as a feature.
+ */
+const CHROME = new Set([
+  "ok", "yes", "no", "cancel", "close", "done", "back", "next", "prev",
+  "previous", "save", "clear", "reset", "add", "edit", "delete", "remove",
+  "submit", "confirm", "apply", "search", "filter", "filters", "more", "less",
+  "view all", "clear all", "clear search", "clear filter", "clear filters",
+  "clear all filters",
+]);
+
+/** A control's visible label, with leading decoration ("+ ", "✨ ") dropped. */
+function controlLabel(raw: string): string {
+  return plainText(raw).replace(/^[^\p{L}\p{N}]+/u, "").trim();
+}
+
+/**
+ * A capture keeps its prototype but not the spec that produced it, so
+ * `BuildSpec.coreFeatures` is reconstructed from the document itself.
+ *
+ * Headings come first where they exist, but they usually do not: the generator
+ * emits Tailwind `div` layouts, and 8 of the 11 archived builds contain no
+ * heading element at all. The reliable signal is the prototype's own
+ * interactive controls — which is also the closest thing to the contract's
+ * definition, since a core feature is specified as "a thing the user can
+ * actually do in the prototype and see respond". Generic chrome is filtered so
+ * the list reads as capabilities rather than as a toolbar.
+ */
+export function featuresFromPrototype(html: string | null): string[] {
+  if (!html) return [];
+  const markup = html.replace(CODE_BLOCK, " ");
+  const out: string[] = [];
+  const seen = new Set<string>();
+
+  /** Returns true once the list is full, so the caller can stop scanning. */
+  const take = (raw: string): boolean => {
+    const text = controlLabel(raw);
+    if (text.length < 3 || text.length > 64) return false;
+    if (TEMPLATE_FRAGMENT.test(text)) return false;
+    const key = text.toLowerCase();
+    if (CHROME.has(key) || seen.has(key)) return false;
+    seen.add(key);
+    out.push(text);
+    return out.length === 6;
+  };
+
+  for (const match of markup.matchAll(HEADING)) if (take(match[1] ?? "")) return out;
+  for (const match of markup.matchAll(BUTTON)) if (take(match[1] ?? "")) return out;
+  for (const match of markup.matchAll(CLICKABLE)) if (take(match[2] ?? "")) return out;
+  return out;
+}
+
+/** The reply's spec, reconstructed from the prototype when it has none. */
+export function specFor(reply: ForgeReply): BuildSpec {
+  if (reply.spec) return reply.spec;
+  return {
+    name: reply.name,
+    tagline: reply.tagline,
+    coreFeatures: featuresFromPrototype(reply.prototypeHtml),
+    uiDescription: reply.tagline,
+    sampleData: "",
+    styleDirection: "",
+  };
+}
+
+function validationFor(reply: ForgeReply): ValidationReport {
+  if (reply.validation) return reply.validation;
+  // An archived run kept one composite score. The panel gates its demand and
+  // feasibility readouts on `reply.validation`, so these stand-ins are only ever
+  // read by the fork route, which wants a well-formed report, not a precise one.
+  return {
+    verdict: reply.verdict,
+    score: reply.score,
+    demand: { score: reply.score, summary: reply.tagline, signals: [] },
+    feasibility: {
+      score: reply.score,
+      summary: "Shipped once already — the prototype in this thread.",
+      weekendBuildable: true,
+    },
+    risks: [],
+    mvpRecommendation: reply.tagline,
+  };
+}
+
+function extractionFor(reply: ForgeReply, post: XPost): IdeaExtraction {
+  if (reply.extraction) return reply.extraction;
+  return {
+    idea: reply.tagline,
+    problem: post.text,
+    targetUser: `People replying to @${post.authorUsername}`,
+    category: "software",
+    searchQueries: [],
+  };
+}
+
+/**
+ * The `ForgeRunResult` a fork is branched from. Null only when the reply has no
+ * source post to hang the run on, which a rendered reply always does.
+ */
+export function toResult(reply: ForgeReply): ForgeRunResult | null {
+  const post = reply.post;
+  if (!post) return null;
+  return {
+    post,
+    extraction: extractionFor(reply, post),
+    validation: validationFor(reply),
+    spec: specFor(reply),
+    // The parent's document rides along so the fork rebuilds against what
+    // actually shipped rather than against the spec alone.
+    prototype: reply.prototypeHtml
+      ? { html: reply.prototypeHtml, filename: reply.filename }
+      : null,
+    reply: reply.replyText ? { text: reply.replyText } : null,
+  };
+}
+
+/** What the DOCS panel renders: the run's spec and verdict, minus the unknowns. */
+export interface ForgeDoc {
+  name: string;
+  tagline: string;
+  verdict: Verdict;
+  score: number;
+  coreFeatures: string[];
+  sampleData: string;
+  styleDirection: string;
+  /** null on an archived capture, which never kept the sub-scores */
+  demand: { score: number; summary: string } | null;
+  feasibility: { score: number; summary: string; weekendBuildable: boolean } | null;
+  risks: string[];
+  mvp: string;
+  filename: string;
+  source: { handle: string; text: string } | null;
+  version: number;
+  forkedFrom: string | null;
+}
+
+export function toDoc(reply: ForgeReply): ForgeDoc {
+  const spec = specFor(reply);
+  const validation = reply.validation;
+  return {
+    name: reply.name,
+    tagline: reply.tagline,
+    verdict: reply.verdict,
+    score: clampScore(reply.score),
+    coreFeatures: spec.coreFeatures,
+    sampleData: spec.sampleData,
+    styleDirection: spec.styleDirection,
+    demand: validation
+      ? { score: clampScore(validation.demand.score), summary: validation.demand.summary }
+      : null,
+    feasibility: validation
+      ? {
+          score: clampScore(validation.feasibility.score),
+          summary: validation.feasibility.summary,
+          weekendBuildable: validation.feasibility.weekendBuildable,
+        }
+      : null,
+    risks: validation?.risks ?? [],
+    mvp: validation?.mvpRecommendation ?? "",
+    filename: reply.filename,
+    source: reply.post
+      ? { handle: reply.post.authorUsername, text: reply.post.text }
+      : null,
+    version: reply.version,
+    forkedFrom: reply.forkedFrom,
   };
 }
 
@@ -205,7 +477,7 @@ export function buildTimeline(captures: readonly CaptureLite[]): TimelineItem[] 
           authorName: capture.post.authorName,
         }
       : syntheticPost(capture, index);
-    return { post, captured: fromCapture(capture), runnable: Boolean(demo) };
+    return { post, captured: fromCapture(capture, post), runnable: Boolean(demo) };
   });
 
   const rest = DEMO_POSTS.filter(

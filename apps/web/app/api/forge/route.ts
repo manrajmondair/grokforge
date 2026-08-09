@@ -1,5 +1,5 @@
 import type { ForgeEvent, ForgeRunResult, HeroImage } from "@forge/artifact-schema";
-import { runForge } from "@forge/orchestrator";
+import { forkSpec, runForge } from "@forge/orchestrator";
 import { draftReply, generateHeroImage, generatePrototype } from "@forge/builders";
 import { FLOCK_REPLAY } from "@/lib/replay-flock";
 import { acquireSlot, clientId, takeToken } from "@/lib/rate-limit";
@@ -39,6 +39,9 @@ const BUILD_CONCURRENCY = 3;
 const BUILD_BUCKET = "forge:build";
 /** How long to tell a caller to wait when every build slot is busy. */
 const BUILD_RETRY_SEC = 30;
+/** A fork instruction is a reply, so it lives inside a post's length. */
+const INSTRUCTION_MIN = 3;
+const INSTRUCTION_MAX = 280;
 
 function limited(message: string, retryAfterSec: number): Response {
   return Response.json(
@@ -298,6 +301,85 @@ async function runBuild(
   });
 }
 
+/**
+ * Fork phase: a reply-style instruction reforges a shipped spec into V2, then the
+ * result goes through the same build bay as a first run. The original post is
+ * never re-fetched and never re-validated — the fork answers the instruction, not
+ * the internet.
+ */
+function forkResponse(
+  original: ForgeRunResult,
+  instruction: string,
+  releaseSlot: () => void,
+): Response {
+  return sseStream(async (rawEmit) => {
+    const clock = stageClock();
+    const emit = clock.wrap(rawEmit);
+    try {
+      await runFork(original, instruction, emit, clock);
+    } finally {
+      releaseSlot();
+    }
+  });
+}
+
+async function runFork(
+  original: ForgeRunResult,
+  instruction: string,
+  emit: (event: ForgeEvent) => void,
+  clock: StageClock,
+): Promise<void> {
+  const baseSpec = original.spec;
+  if (!baseSpec) {
+    emit({
+      stage: "done",
+      status: "complete",
+      message: "Nothing to fork — the original run carries no spec.",
+      data: clock.attach(original),
+    });
+    return;
+  }
+
+  emit({
+    stage: "build_spec",
+    status: "start",
+    message: `Reforging the spec — ${instruction}`,
+  });
+
+  const spec = await forkSpec(baseSpec, original.validation, instruction);
+
+  emit({
+    stage: "build_spec",
+    status: "complete",
+    message: `V2 spec ready: ${spec.name} — ${spec.tagline}.`,
+    data: spec,
+  });
+
+  // The fork's context rides inside existing contract fields rather than new
+  // ones: the reply drafter reads mvpRecommendation, so that copy is where V2
+  // learns it is answering an instruction. The post is untouched — a fork still
+  // replies to the conversation that started it.
+  const forked: ForgeRunResult = {
+    ...original,
+    extraction: {
+      ...original.extraction,
+      idea: `${original.extraction.idea} (V2: ${instruction})`,
+    },
+    validation: {
+      ...original.validation,
+      mvpRecommendation: `This build is V2 of ${baseSpec.name}, forked from the shipped version to answer one request: "${instruction}". ${original.validation.mvpRecommendation}`,
+    },
+    spec,
+    prototype: null,
+    reply: null,
+    // Carried as a fallback only — runBuild overwrites it when V2's own hero
+    // renders, and a failed render leaves the card populated rather than blank.
+    heroImage: original.heroImage ?? null,
+  };
+
+  await runBuild(forked, emit, clock);
+}
+
 export async function POST(request: Request): Promise<Response> {
   let body: Record<string, unknown> = {};
   try {
@@ -327,6 +409,36 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
     return buildResponse(result, slot.release);
+  }
+
+  if (body["phase"] === "fork") {
+    const result = body["result"];
+    const instruction =
+      typeof body["instruction"] === "string" ? body["instruction"].trim() : "";
+    if (!isRunResult(result)) {
+      return Response.json({ error: "Malformed fork handoff." }, { status: 400 });
+    }
+    if (
+      instruction.length < INSTRUCTION_MIN ||
+      instruction.length > INSTRUCTION_MAX
+    ) {
+      return Response.json(
+        {
+          error: `A fork instruction must be ${INSTRUCTION_MIN}-${INSTRUCTION_MAX} characters.`,
+        },
+        { status: 400 },
+      );
+    }
+    // A fork costs a spec call plus a full build, so it takes the same slot as
+    // phase 2 rather than a gate of its own.
+    const slot = acquireSlot(BUILD_BUCKET, BUILD_CONCURRENCY);
+    if (!slot.ok) {
+      return limited(
+        "The build bay is at capacity. Try again in a moment.",
+        BUILD_RETRY_SEC,
+      );
+    }
+    return forkResponse(result, instruction, slot.release);
   }
 
   const url = typeof body["url"] === "string" ? body["url"].trim() : "";

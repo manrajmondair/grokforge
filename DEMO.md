@@ -402,3 +402,14 @@ shared-counter version is in PRODUCTION.md.
 - [ ] Browser zoom ~125% so the activity feed reads from the back row
 - [ ] Laptop plugged in, display sleep disabled
 - [ ] Flock post URL already in the clipboard as a backup path to the input
+
+## The launch film
+
+71 seconds, 1080p, muted-first with burned captions (X-native), scratch
+narration pending a Grok Voice-enabled key.
+
+- Sound: https://ioliezcgafv1jtqw.public.blob.vercel-storage.com/film/launch.mp4
+- Muted: https://ioliezcgafv1jtqw.public.blob.vercel-storage.com/film/launch-muted.mp4
+
+Play it cold before the live demo, or post the muted cut from @forgegrok
+pinned to the profile.

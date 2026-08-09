@@ -1,3 +1,6 @@
+const FILM_URL =
+  "https://ioliezcgafv1jtqw.public.blob.vercel-storage.com/film/launch.mp4";
+
 interface FooterColumn {
   heading: string;
   links: string[];
@@ -6,7 +9,7 @@ interface FooterColumn {
 const COLUMNS: FooterColumn[] = [
   {
     heading: "Product",
-    links: ["Forge a post", "Live specimens", "From the foundry"],
+    links: ["Launch film", "Forge a post", "Live specimens", "From the foundry"],
   },
   {
     heading: "Pipeline",
@@ -42,7 +45,7 @@ export function SiteFooter() {
                 {column.links.map((link) => (
                   <li key={link}>
                     <a
-                      href="#"
+                      href={link === "Launch film" ? FILM_URL : "#"}
                       className="text-[13px] font-normal leading-[1.4] transition-colors duration-150 hover:text-[color:var(--ink)]"
                       style={{ color: "var(--ink-dim)" }}
                     >

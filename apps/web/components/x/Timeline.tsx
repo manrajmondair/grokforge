@@ -5,9 +5,13 @@
 import type { ReactNode } from "react";
 import type { ForgeRunState } from "@/components/useForgeRun";
 import { ViewerAvatar } from "./bits";
+import { BuildsView, type BuildItem } from "./BuildsView";
 import type { XView } from "./Sidebar";
+import type { ForkThread } from "./useForkRun";
 import { XPostRow } from "./XPostRow";
 import { X, type ForgeReply, type TimelineItem } from "./x-data";
+
+const NO_FORKS: ForkThread[] = [];
 
 /** Following is real here: it is the feed of posts the forge has answered. */
 export type TimelineTab = "foryou" | "following";
@@ -32,11 +36,20 @@ interface TimelineProps {
   now: number | null;
   /** the mention card, folded into the feed on screens without a right rail */
   mentionStrip: ReactNode;
+  /** finished and in-flight forks, keyed by the post they hang under */
+  forkThreads: Record<string, ForkThread[]>;
+  /** a fork is streaming somewhere on the surface */
+  forkBusy: boolean;
+  /** every build with a prototype, for the Builds tab */
+  builds: BuildItem[];
   onCompose: (id: string) => void;
   onCancelCompose: () => void;
   onSubmit: (item: TimelineItem, replay: boolean) => void;
   onToggleThread: (id: string) => void;
   onOpenPrototype: (reply: ForgeReply) => void;
+  onDownloadCode: (reply: ForgeReply) => void;
+  onOpenDocs: (reply: ForgeReply) => void;
+  onFork: (postId: string, parent: ForgeReply, instruction: string) => void;
 }
 
 export function Timeline({
@@ -52,13 +65,46 @@ export function Timeline({
   runErrors,
   now,
   mentionStrip,
+  forkThreads,
+  forkBusy,
+  builds,
   onCompose,
   onCancelCompose,
   onSubmit,
   onToggleThread,
   onOpenPrototype,
+  onDownloadCode,
+  onOpenDocs,
+  onFork,
 }: TimelineProps) {
   const forgedOnly = view === "forge" || tab === "following";
+  const buildsView = view === "builds";
+
+  if (buildsView) {
+    return (
+      <main
+        className="min-h-screen w-full min-w-0 max-w-[600px] border-x"
+        style={{ borderColor: X.border }}
+      >
+        <div
+          className="sticky top-0 z-20 border-b backdrop-blur-md"
+          style={{ background: "rgba(0,0,0,0.65)", borderColor: X.border }}
+        >
+          <div className="flex h-[53px] flex-col justify-center px-4">
+            <h1 className="text-[20px] font-extrabold leading-6" style={{ color: X.ink }}>
+              Builds
+            </h1>
+            <p className="text-[13px] leading-4" style={{ color: X.dim }}>
+              {builds.length} {builds.length === 1 ? "build" : "builds"}
+            </p>
+          </div>
+        </div>
+
+        <BuildsView builds={builds} onOpen={onOpenPrototype} />
+        <div className="h-24" />
+      </main>
+    );
+  }
 
   return (
     <main
@@ -145,11 +191,16 @@ export function Timeline({
             runState={runPostId === id ? runState : null}
             runError={runErrors[id] ?? null}
             now={now}
+            forks={forkThreads[id] ?? NO_FORKS}
+            forkBusy={forkBusy}
             onCompose={() => onCompose(id)}
             onCancelCompose={onCancelCompose}
             onSubmit={(replay) => onSubmit(item, replay)}
             onToggleThread={() => onToggleThread(id)}
             onOpenPrototype={onOpenPrototype}
+            onDownloadCode={onDownloadCode}
+            onOpenDocs={onOpenDocs}
+            onFork={(parent, instruction) => onFork(id, parent, instruction)}
           />
         );
       })}

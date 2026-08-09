@@ -28,6 +28,7 @@ import {
 } from "./prompts";
 
 export { callGrokJson, extractJsonObject } from "./grok";
+export { forkSpec } from "./fork";
 
 /** X search is rate limited hard, so only the two best queries are ever run. */
 const MAX_SEARCHES = 3;
