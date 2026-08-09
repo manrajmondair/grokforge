@@ -22,9 +22,12 @@ export const dynamic = "force-dynamic";
  * read.
  */
 
-// One expand per build, a handful of builds a minute. Anything above this is a
-// script, and each call past it costs an archive search and a completion.
-const PER_IP = { limit: 6, windowMs: 60_000 };
+// One expand per build. Held well clear of demo pace — a room driving the
+// surface live opens far more roadmaps a minute than one operator does, and a
+// throttled expand renders as "no consensus yet", which reads as a bug. The
+// ceiling still stops a script: each call past it costs an archive search and a
+// completion, and the ten-minute cache absorbs repeats of the same thread.
+const PER_IP = { limit: 60, windowMs: 60_000 };
 
 /** A thread's replies do not turn over inside ten minutes. */
 const TTL_MS = 600_000;
