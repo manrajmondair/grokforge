@@ -1,5 +1,5 @@
 import type { BuildSpec, PrototypeArtifact } from "@forge/artifact-schema";
-import { grokChat, GrokError, type ChatMessage } from "./grok";
+import { grokChat, BUILD_MODEL, GrokError, type ChatMessage } from "./grok";
 import { extractDocument, stripExternalRequests, toFilename } from "./html";
 
 const MAX_TOKENS = 32000;
@@ -152,6 +152,7 @@ export async function generatePrototype(spec: BuildSpec): Promise<PrototypeArtif
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const raw = await grokChat(messages, {
+      model: BUILD_MODEL,
       maxTokens: MAX_TOKENS,
       temperature: TEMPERATURE,
     });

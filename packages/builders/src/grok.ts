@@ -5,6 +5,8 @@ declare const process: { env: Record<string, string | undefined> };
 
 const ENDPOINT = "https://api.x.ai/v1/chat/completions";
 const MODEL = "grok-4.20";
+/** Engineering codegen runs on the dedicated build model. */
+export const BUILD_MODEL = "grok-build-0.1";
 
 export type Role = "system" | "user" | "assistant";
 
@@ -20,6 +22,7 @@ export interface ChatOptions {
   json?: boolean;
   /** request timeout in ms */
   timeoutMs?: number;
+  model?: string;
 }
 
 export class GrokError extends Error {
@@ -54,10 +57,10 @@ export async function grokChat(
   messages: ChatMessage[],
   options: ChatOptions,
 ): Promise<string> {
-  const { maxTokens, temperature, json = false, timeoutMs = 240_000 } = options;
+  const { maxTokens, temperature, json = false, timeoutMs = 240_000, model = MODEL } = options;
 
   const body: Record<string, unknown> = {
-    model: MODEL,
+    model,
     messages,
     max_tokens: maxTokens,
     temperature,
