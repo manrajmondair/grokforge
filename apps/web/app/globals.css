@@ -30,8 +30,8 @@
 
 :root {
   --void: #0a0a0a;
-  --carbon: #141414;
   --panel: #1a1a1a;
+  --panel-lit: #202020;
   --seam: rgba(255, 255, 255, 0.06);
   --seam-lit: rgba(255, 255, 255, 0.14);
   --line: #1f2228;

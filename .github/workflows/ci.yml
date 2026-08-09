@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Must come before setup-node: the pnpm cache key is derived from the
+      # store path, which setup-node asks pnpm for.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+
+      # Node 23 for the built-in test runner and native TypeScript stripping.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 23
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The workspace compiler lives in the web app; every package is checked
+      # against its own tsconfig so a package that drifts fails on its own.
+      - name: Typecheck packages
+        run: |
+          for pkg in artifact-schema x builders orchestrator; do
+            echo "::group::packages/$pkg"
+            ./apps/web/node_modules/.bin/tsc --noEmit -p "packages/$pkg"
+            echo "::endgroup::"
+          done
+
+      - name: Typecheck tests
+        run: ./apps/web/node_modules/.bin/tsc --noEmit -p tests
+
+      - name: Typecheck web
+        working-directory: apps/web
+        run: ./node_modules/.bin/tsc --noEmit
+
+      - name: Test
+        run: pnpm test
+
+      # Every secret is read inside a request handler, never at module scope,
+      # so the build only needs the variables to exist. Placeholders prove it
+      # and keep real credentials out of CI.
+      - name: Build
+        env:
+          XAI_API_KEY: ci-placeholder
+          X_BEARER_TOKEN: ci-placeholder
+          BLOB_READ_WRITE_TOKEN: ci-placeholder
+        run: pnpm build

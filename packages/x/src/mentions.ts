@@ -100,7 +100,13 @@ export async function searchMentions(
   handle: string,
   sinceId?: string,
 ): Promise<{ mentions: XMention[]; newestId: string | null }> {
-  const clean = handle.trim().replace(/^@+/, "");
+  // Accepts a single handle or a comma-separated list — the query ORs them so
+  // the watcher hears every name the forge has answered to.
+  const handles = handle
+    .split(",")
+    .map((h) => h.trim().replace(/^@+/, ""))
+    .filter(Boolean);
+  const clean = handles[0] ?? "";
   const cursor = sinceId && /^\d{5,25}$/.test(sinceId) ? sinceId : undefined;
   const quiet: { mentions: XMention[]; newestId: string | null } = {
     mentions: [],
@@ -109,7 +115,11 @@ export async function searchMentions(
   if (!clean) return quiet;
 
   try {
-    const query = `@${clean} -is:retweet`;
+    const tag =
+      handles.length > 1
+        ? `(${handles.map((h) => `@${h}`).join(" OR ")})`
+        : `@${clean}`;
+    const query = `${tag} -is:retweet`;
     const url =
       `${API_BASE}/tweets/search/recent` +
       `?query=${encodeURIComponent(query)}` +

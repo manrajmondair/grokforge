@@ -34,7 +34,7 @@ export function SiteFooter() {
             <div key={column.heading}>
               <h2
                 className="text-[13px] font-medium leading-[1.4]"
-                style={{ color: "rgba(255,255,255,0.7)" }}
+                style={{ color: "var(--ink)" }}
               >
                 {column.heading}
               </h2>
@@ -57,7 +57,7 @@ export function SiteFooter() {
 
         <div className="mt-auto pt-24">
           <p
-            className="text-[10px] font-medium leading-[1.4]"
+            className="text-[13px] font-medium leading-[1.4]"
             style={{ color: "var(--ink-whisper)" }}
           >
             Forged with Grok

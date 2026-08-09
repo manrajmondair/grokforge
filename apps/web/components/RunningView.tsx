@@ -72,7 +72,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     <div className="flex items-baseline gap-2">
                       <span
                         className="mono text-[11px]"
-                        style={{ color: "rgba(255,255,255,0.25)" }}
+                        style={{ color: "var(--ink-whisper)" }}
                       >
                         {stage.code}
                       </span>
@@ -99,7 +99,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                       style={{
                         color:
                           s === "pending"
-                            ? "rgba(255,255,255,0.25)"
+                            ? "var(--ink-whisper)"
                             : "var(--ink-faint)",
                       }}
                     >
@@ -108,7 +108,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     {s === "active" ? (
                       <div
                         className="sweep mt-3 h-[2px] w-full rounded-full"
-                        style={{ background: "rgba(255,255,255,0.08)" }}
+                        style={{ background: "var(--seam)" }}
                       />
                     ) : null}
                   </div>
@@ -164,7 +164,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                         key={q}
                         className="mono rounded-full px-3 py-1 text-[12px]"
                         style={{
-                          background: "rgba(255,255,255,0.06)",
+                          background: "var(--seam)",
                           color: "var(--ink-dim)",
                         }}
                       >
@@ -232,7 +232,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     <li key={line.key} className="mono flex gap-3 text-[12px]">
                       <span
                         className="shrink-0"
-                        style={{ color: "rgba(255,255,255,0.25)" }}
+                        style={{ color: "var(--ink-whisper)" }}
                       >
                         {clock(line.at, state.startedAt)}
                       </span>

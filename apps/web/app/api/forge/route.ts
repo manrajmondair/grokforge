@@ -2,6 +2,7 @@ import type { ForgeEvent, ForgeRunResult, HeroImage } from "@forge/artifact-sche
 import { runForge } from "@forge/orchestrator";
 import { draftReply, generateHeroImage, generatePrototype } from "@forge/builders";
 import { FLOCK_REPLAY } from "@/lib/replay-flock";
+import { acquireSlot, clientId, takeToken } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,73 @@ function errorMessage(err: unknown): string {
   if (/could not parse|no JSON|unterminated/i.test(raw)) return "Grok returned something unusable. Run it again.";
   if (/fetch X post|parse/i.test(raw) && /post/i.test(raw)) return "Couldn't read that post — check the URL points at a public X post.";
   return "The forge stalled mid-run. Run it again.";
+}
+
+// Each phase runs on its own budget: an analyze start costs X search plus
+// several Grok calls, a build costs a long generation. Replays cost nothing
+// upstream, so they are exempt from both gates.
+const ANALYZE_PER_IP = { limit: 6, windowMs: 10 * 60_000 };
+const BUILD_CONCURRENCY = 3;
+const BUILD_BUCKET = "forge:build";
+/** How long to tell a caller to wait when every build slot is busy. */
+const BUILD_RETRY_SEC = 30;
+
+function limited(message: string, retryAfterSec: number): Response {
+  return Response.json(
+    { error: message, retryAfterSec },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfterSec),
+        "Cache-Control": "no-store",
+      },
+    },
+  );
+}
+
+interface StageClock {
+  /** wraps an emit so stage durations are recorded as events flow through */
+  wrap: (emit: (event: ForgeEvent) => void) => (event: ForgeEvent) => void;
+  /** the run payload plus the timings collected so far */
+  attach: (result: ForgeRunResult) => ForgeRunResult & {
+    timings: Record<string, number>;
+    totalMs: number;
+  };
+}
+
+/**
+ * Measures each stage from its `start` to its `complete`. Stages that report a
+ * `complete` without a `start` (the skipped spec) are measured from the previous
+ * stage boundary instead, so the numbers still add up to something honest. The
+ * two phases each get their own clock — they are separate requests.
+ */
+function stageClock(): StageClock {
+  const timings: Record<string, number> = {};
+  const openedAt = new Map<string, number>();
+  const runStart = Date.now();
+  let boundary = runStart;
+
+  return {
+    wrap: (emit) => (event) => {
+      const now = Date.now();
+      if (event.stage !== "done" && event.stage !== "error") {
+        if (event.status === "start") {
+          openedAt.set(event.stage, now);
+        } else if (event.status === "complete") {
+          const from = openedAt.get(event.stage) ?? boundary;
+          openedAt.delete(event.stage);
+          timings[event.stage] = (timings[event.stage] ?? 0) + (now - from);
+          boundary = now;
+        }
+      }
+      emit(event);
+    },
+    attach: (result) => ({
+      ...result,
+      timings: { ...timings },
+      totalMs: Date.now() - runStart,
+    }),
+  };
 }
 
 function sseHeaders(): HeadersInit {
@@ -86,7 +154,9 @@ function replayResponse(events: ForgeEvent[]): Response {
 
 /** Phase 1: analysis. Ends with a complete done (skip) or a progress done (handoff). */
 function analyzeResponse(target: string): Response {
-  return sseStream(async (emit) => {
+  return sseStream(async (rawEmit) => {
+    const clock = stageClock();
+    const emit = clock.wrap(rawEmit);
     const result: ForgeRunResult = await runForge(target, emit);
 
     if (result.validation.verdict === "skip" || !result.spec) {
@@ -94,7 +164,7 @@ function analyzeResponse(target: string): Response {
         stage: "done",
         status: "complete",
         message: "Run complete — idea rejected before build.",
-        data: result,
+        data: clock.attach(result),
       });
       return;
     }
@@ -102,8 +172,10 @@ function analyzeResponse(target: string): Response {
     emit({
       stage: "done",
       status: "progress",
+      // The handoff payload stays a valid ForgeRunResult — phase 2 reads the
+      // same fields and ignores the timings riding along with it.
       message: "Analysis complete — handing off to the build bay…",
-      data: result,
+      data: clock.attach(result),
     });
   });
 }
@@ -120,93 +192,109 @@ function isRunResult(value: unknown): value is ForgeRunResult {
 }
 
 /** Phase 2: the build bay. Prototype + hero concurrently, then the reply. */
-function buildResponse(result: ForgeRunResult): Response {
-  return sseStream(async (emit) => {
-    const spec = result.spec;
-    if (!spec) {
-      emit({
-        stage: "done",
-        status: "complete",
-        message: "Nothing to build — no spec in the handoff.",
-        data: result,
-      });
-      return;
-    }
-
-    emit({
-      stage: "generate_prototype",
-      status: "start",
-      message: `Forging a working prototype of ${spec.name}…`,
-    });
-
-    // Hero renders while the prototype compiles. generateHeroImage never
-    // throws; the catch guards against an unhandled rejection regardless.
-    const heroPromise: Promise<HeroImage | null> = generateHeroImage(spec).catch(
-      () => null,
-    );
-
+function buildResponse(result: ForgeRunResult, releaseSlot: () => void): Response {
+  return sseStream(async (rawEmit) => {
+    const clock = stageClock();
+    const emit = clock.wrap(rawEmit);
     try {
-      const prototype = await generatePrototype(spec);
-      result.prototype = prototype;
-      emit({
-        stage: "generate_prototype",
-        status: "complete",
-        message: `Prototype compiled — ${prototype.filename} (${prototype.html.length.toLocaleString()} bytes).`,
-        data: prototype,
-      });
-    } catch (err) {
-      // The analysis still stands; report the miss and keep going.
-      console.error("[forge] prototype generation failed:", err);
-      emit({
-        stage: "generate_prototype",
-        status: "complete",
-        message:
-          "Prototype generation failed this run — the verdict and spec stand. Run it again for another attempt.",
-      });
+      await runBuild(result, emit, clock);
+    } finally {
+      // Runs even when the client disconnects — the stream body still drains —
+      // so the concurrency slot is never stranded by a closed connection.
+      releaseSlot();
     }
+  });
+}
 
-    const heroImage = await heroPromise;
-    if (heroImage) {
-      result.heroImage = heroImage;
-      emit({
-        stage: "generate_prototype",
-        status: "progress",
-        message: "Product hero rendered by Grok Imagine.",
-        data: { heroImage },
-      });
-    }
-
-    emit({
-      stage: "draft_reply",
-      status: "start",
-      message: "Drafting the reply to the original post…",
-    });
-    try {
-      const reply = await draftReply(result.post, spec, result.validation);
-      result.reply = reply;
-      emit({
-        stage: "draft_reply",
-        status: "complete",
-        message: `Reply drafted — ${reply.text.length} characters.`,
-        data: reply,
-      });
-    } catch (err) {
-      console.error("[forge] reply drafting failed:", err);
-      emit({
-        stage: "draft_reply",
-        status: "complete",
-        message: "Reply drafting failed this run — copy the verdict instead.",
-      });
-    }
-
+async function runBuild(
+  result: ForgeRunResult,
+  emit: (event: ForgeEvent) => void,
+  clock: StageClock,
+): Promise<void> {
+  const spec = result.spec;
+  if (!spec) {
     emit({
       stage: "done",
       status: "complete",
-      message: result.prototype
-        ? "Run complete — prototype and reply are ready."
-        : "Run complete — analysis ready; prototype generation missed this time.",
-      data: result,
+      message: "Nothing to build — no spec in the handoff.",
+      data: clock.attach(result),
     });
+    return;
+  }
+
+  emit({
+    stage: "generate_prototype",
+    status: "start",
+    message: `Forging a working prototype of ${spec.name}…`,
+  });
+
+  // Hero renders while the prototype compiles. generateHeroImage never
+  // throws; the catch guards against an unhandled rejection regardless.
+  const heroPromise: Promise<HeroImage | null> = generateHeroImage(spec).catch(
+    () => null,
+  );
+
+  try {
+    const prototype = await generatePrototype(spec);
+    result.prototype = prototype;
+    emit({
+      stage: "generate_prototype",
+      status: "complete",
+      message: `Prototype compiled — ${prototype.filename} (${prototype.html.length.toLocaleString()} bytes).`,
+      data: prototype,
+    });
+  } catch (err) {
+    // The analysis still stands; report the miss and keep going.
+    console.error("[forge] prototype generation failed:", err);
+    emit({
+      stage: "generate_prototype",
+      status: "complete",
+      message:
+        "Prototype generation failed this run — the verdict and spec stand. Run it again for another attempt.",
+    });
+  }
+
+  const heroImage = await heroPromise;
+  if (heroImage) {
+    result.heroImage = heroImage;
+    emit({
+      stage: "generate_prototype",
+      status: "progress",
+      message: "Product hero rendered by Grok Imagine.",
+      data: { heroImage },
+    });
+  }
+
+  emit({
+    stage: "draft_reply",
+    status: "start",
+    message: "Drafting the reply to the original post…",
+  });
+  try {
+    const reply = await draftReply(result.post, spec, result.validation);
+    result.reply = reply;
+    emit({
+      stage: "draft_reply",
+      status: "complete",
+      message: `Reply drafted — ${reply.text.length} characters.`,
+      data: reply,
+    });
+  } catch (err) {
+    console.error("[forge] reply drafting failed:", err);
+    emit({
+      stage: "draft_reply",
+      status: "complete",
+      message: "Reply drafting failed this run — copy the verdict instead.",
+    });
+  }
+
+  emit({
+    stage: "done",
+    status: "complete",
+    message: result.prototype
+      ? "Run complete — prototype and reply are ready."
+      : "Run complete — analysis ready; prototype generation missed this time.",
+    data: clock.attach(result),
   });
 }
 
@@ -219,6 +307,8 @@ export async function POST(request: Request): Promise<Response> {
     // fall through to validation below
   }
 
+  // Replays are served from a baked transcript — no X calls, no Grok calls —
+  // so they bypass both gates deliberately.
   if (body["replay"] === true) return replayResponse(FLOCK_REPLAY);
 
   if (body["phase"] === "build") {
@@ -226,12 +316,31 @@ export async function POST(request: Request): Promise<Response> {
     if (!isRunResult(result)) {
       return Response.json({ error: "Malformed build handoff." }, { status: 400 });
     }
-    return buildResponse(result);
+    // Builds are the expensive half. Cap simultaneous ones rather than rate
+    // limiting them: phase 2 is the continuation of an analyze that already
+    // paid at the door, so turning one away should be about capacity, not quota.
+    const slot = acquireSlot(BUILD_BUCKET, BUILD_CONCURRENCY);
+    if (!slot.ok) {
+      return limited(
+        "The build bay is at capacity. Try again in a moment.",
+        BUILD_RETRY_SEC,
+      );
+    }
+    return buildResponse(result, slot.release);
   }
 
   const url = typeof body["url"] === "string" ? body["url"].trim() : "";
   if (!url) {
     return Response.json({ error: "Missing `url` in request body." }, { status: 400 });
+  }
+
+  // Charged after validation so a malformed body never burns a caller's budget.
+  const gate = takeToken("forge:analyze", clientId(request), ANALYZE_PER_IP);
+  if (!gate.ok) {
+    return limited(
+      "Too many runs from this address. Give it a few minutes and try again.",
+      gate.retryAfterSec,
+    );
   }
   return analyzeResponse(url);
 }

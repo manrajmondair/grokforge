@@ -6,6 +6,11 @@ import { withPrototypeRuntime } from "@/lib/proto-runtime";
 
 type Device = "desktop" | "phone";
 
+const DEVICE_LABEL: Record<Device, string> = {
+  desktop: "Desktop",
+  phone: "Phone",
+};
+
 export function PrototypeFrame({
   prototype,
   title,
@@ -57,11 +62,10 @@ export function PrototypeFrame({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
-            className="rounded-full px-2.5 py-1 text-[12px] font-medium"
-            style={{ background: "var(--signal)", color: "#0a0a0a" }}
-          >
-            Live
-          </span>
+            className="anim-pulse inline-block h-2 w-2 rounded-full"
+            style={{ background: "var(--ink)" }}
+          />
+          <span className="label">Live</span>
           <span className="mono text-[12px]" style={{ color: "var(--ink-dim)" }}>
             {prototype.filename}
           </span>
@@ -73,36 +77,36 @@ export function PrototypeFrame({
         <div className="flex flex-wrap items-center gap-2">
           <div
             className="flex overflow-hidden rounded-full border"
-            style={{ borderColor: "var(--seam)" }}
+            style={{ borderColor: "var(--line)" }}
           >
             {(["desktop", "phone"] as const).map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDevice(d)}
-                className="px-3.5 py-2 text-[13px] font-medium transition-colors"
+                className="flex h-9 items-center px-4 text-[14px] font-medium transition-colors duration-150"
                 style={{
                   background: device === d ? "var(--seam)" : "transparent",
                   color: device === d ? "var(--ink)" : "var(--ink-faint)",
                 }}
               >
-                {d}
+                {DEVICE_LABEL[d]}
               </button>
             ))}
           </div>
           <button
             type="button"
             onClick={openFullScreen}
-            className="rounded-full border px-4 py-2 text-[13px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
-            style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
+            className="inline-flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
           >
             Open full screen
           </button>
           <button
             type="button"
             onClick={download}
-            className="rounded-full px-4 py-2 text-[13px] font-medium"
-            style={{ background: "var(--signal)", color: "#0a0a0a" }}
+            className="inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-opacity duration-150 hover:opacity-85"
+            style={{ background: "var(--ink)", color: "#0a0a0a" }}
           >
             Download HTML
           </button>

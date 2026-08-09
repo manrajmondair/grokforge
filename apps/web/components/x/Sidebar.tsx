@@ -49,7 +49,9 @@ interface SidebarProps {
 
 export function Sidebar({ view, onView }: SidebarProps) {
   return (
-    <header className="sticky top-0 flex h-screen shrink-0 flex-col justify-between px-1 py-1 xl:w-[260px] xl:px-2">
+    // 56px below md: the 52px logo/Post buttons plus their 2px of air, and not
+    // a pixel more — every phone pixel past that belongs to the timeline.
+    <header className="sticky top-0 flex h-screen w-14 shrink-0 flex-col justify-between px-0 py-1 md:w-[68px] md:px-1 xl:w-[260px] xl:px-2">
       <nav className="flex flex-col items-center xl:items-stretch">
         <a
           href="/"
@@ -108,7 +110,7 @@ export function Sidebar({ view, onView }: SidebarProps) {
         <button
           type="button"
           className="mt-4 flex h-[52px] w-[52px] items-center justify-center rounded-full text-[17px] font-bold transition-opacity hover:opacity-90 xl:w-full"
-          style={{ background: "#ffffff", color: "#0f1419" }}
+          style={{ background: X.white, color: X.onWhite }}
         >
           <span className="hidden xl:block">Post</span>
           <span className="xl:hidden">
@@ -122,7 +124,7 @@ export function Sidebar({ view, onView }: SidebarProps) {
           <span
             aria-hidden
             className="flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-bold"
-            style={{ background: "#333639", color: "#8b98a5" }}
+            style={{ background: X.avatar, color: X.avatarInk }}
           >
             YO
           </span>

@@ -116,7 +116,7 @@ export function FoundryArchive() {
               key={entry.slug}
               type="button"
               onClick={() => setOpen(entry)}
-              className="panel p-5 text-left transition-colors duration-150 hover:bg-[#202020]"
+              className="panel p-5 text-left transition-colors duration-150 hover:bg-[color:var(--panel-lit)]"
               style={{ borderColor: "var(--seam)" }}
             >
               <EntryBody entry={entry} />
@@ -173,8 +173,8 @@ export function FoundryArchive() {
               <button
                 type="button"
                 onClick={close}
-                className="shrink-0 rounded-full border px-4 py-2 text-[14px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
-                style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
+                className="inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+                style={{ borderColor: "var(--line)", color: "var(--ink)" }}
               >
                 Close
               </button>

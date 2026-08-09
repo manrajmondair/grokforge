@@ -105,12 +105,18 @@ apps/web                        Next.js 15 App Router + Tailwind
   app/api/mentions/route.ts     X recent-search poll for @grokforge mentions,
                                 server-side only — the bearer token never
                                 reaches the client
+  app/api/runs/route.ts         archives a finished run and hands back its id
+  app/api/health/route.ts       liveness plus which secrets are present —
+                                presence only, never a value
+  app/run/[id]/page.tsx         the shareable permalink for a stored run
   app/x/                        the native X surface: Forge in the left sidebar
                                 where Grok sits, @grokforge on any post, live
                                 mentions rail
   components/Intake.tsx         URL input + curated live specimens
   components/ForgeConsole.tsx   stage rail + live activity feed
   components/ResultView.tsx     verdict, meters, risks, prototype, reply
+  lib/rate-limit.ts             per-instance token buckets and build slots
+  lib/runstore.ts               run archive on Vercel Blob, over the REST API
   lib/replay-flock.ts           captured production run, for offline replay
 
 packages/artifact-schema        the frozen contract — XPost, ForgeEvent,
@@ -128,11 +134,17 @@ Failure is contained per stage. A dead search query logs a line and the run
 continues with the evidence it has. A failed codegen call keeps the verdict and
 spec intact and says so. Nothing takes the run down silently.
 
+Every run that produces a prototype is archived as it finishes and gets a
+permalink at **`/run/<id>`** — verdict, prototype, meters, reply and source
+post, rendered server-side from the stored run, so a result outlives the tab it
+was forged in.
+
 ## Run it
 
 ```bash
 pnpm install
 pnpm dev            # http://localhost:3000
+pnpm test           # node's own test runner; needs Node 23, which strips the TS
 ```
 
 `apps/web/.env`:
@@ -140,9 +152,17 @@ pnpm dev            # http://localhost:3000
 ```
 XAI_API_KEY=
 X_BEARER_TOKEN=
+BLOB_READ_WRITE_TOKEN=
 ```
 
-Both are read through `process.env` only and never committed.
+All three are read through `process.env` only and never committed. The first two
+are required; without the third, runs still complete and simply have no
+permalink. `/api/health` reports which of them are present — presence only,
+never a value.
+
+CI runs on every push and pull request: typecheck each package against its own
+tsconfig, then the tests, then a production build with placeholder secrets. No
+badge — read the workflow, not a picture of it.
 
 ## Team
 

@@ -25,6 +25,15 @@ export const X = {
   navHover: "rgba(231,233,234,0.1)",
   field: "#202327",
   card: "#16181c",
+  /** label on a filled blue or white control */
+  white: "#ffffff",
+  /** X's near-black, the label on the white Post button */
+  onWhite: "#0f1419",
+  /** the placeholder avatar disc and its glyph */
+  avatar: "#333639",
+  avatarInk: "#8b98a5",
+  /** an off settings switch */
+  switchOff: "#3e4144",
   font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
 } as const;
@@ -222,6 +231,93 @@ export function postDate(iso: string): string {
   if (Number.isNaN(at)) return "";
   const date = new Date(at);
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+
+/**
+ * X's timeline stamp: seconds under a minute, then minutes, then hours, then
+ * the absolute date once the post is a day old — with the year appended only
+ * when it is not the current one.
+ *
+ * `now` is passed in rather than read here: the caller takes it once, on the
+ * client, so every row in a render agrees and no row needs a ticking timer.
+ */
+export function xTimeAgo(iso: string, now: number): string {
+  const at = Date.parse(iso);
+  if (Number.isNaN(at)) return "";
+
+  const seconds = Math.floor((now - at) / 1000);
+  if (seconds < 60) return `${Math.max(0, seconds)}s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+
+  const date = new Date(at);
+  const short = `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+  const year = date.getUTCFullYear();
+  return year === new Date(now).getUTCFullYear() ? short : `${short}, ${year}`;
+}
+
+/**
+ * X's count format: exact under a thousand, then one decimal that is dropped
+ * once the mantissa reaches three digits — 1,204 → 1.2K, 19,481 → 19.4K,
+ * 104,000 → 104K. Truncated, never rounded: X does not inflate a count.
+ * (`Intl`'s compact notation rounds — 19,481 would read 19.5K — so the
+ * arithmetic is done here instead.)
+ */
+export function xCount(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  const value = Math.floor(n);
+  if (value < 1000) return String(value);
+
+  for (const [scale, suffix] of [
+    [1e9, "B"],
+    [1e6, "M"],
+    [1e3, "K"],
+  ] as const) {
+    if (value < scale) continue;
+    const scaled = value / scale;
+    if (scaled >= 100) return `${Math.floor(scaled)}${suffix}`;
+    const tenths = Math.floor(scaled * 10) / 10;
+    return `${Number.isInteger(tenths) ? tenths : tenths.toFixed(1)}${suffix}`;
+  }
+  return String(value);
+}
+
+/** Latin-1, plus the general punctuation block every system font covers. */
+function coveredCodePoint(cp: number): boolean {
+  return cp <= 0x00ff || (cp >= 0x2000 && cp <= 0x206f);
+}
+
+/**
+ * X display names are free text, and a real slice of the timeline is written in
+ * decorated Unicode ("ⱤɆ₳Ⱡ ฿Ɇ₦"). No installed font covers those code points,
+ * so the browser assembles the name out of three fallback faces at three
+ * different weights and it reads as damage. When most of a name sits outside
+ * the covered range we show the handle instead — the only other identity X
+ * guarantees — carrying the handle's own casing.
+ */
+export function displayName(name: string, handle: string): string {
+  const trimmed = name.trim();
+  const fallback = `@${handle}`;
+  if (!trimmed) return fallback;
+
+  let total = 0;
+  let uncovered = 0;
+  for (const char of trimmed) {
+    const cp = char.codePointAt(0) ?? 0;
+    if (cp <= 0x20) continue; // whitespace has no letterform to collide
+    total += 1;
+    if (!coveredCodePoint(cp)) uncovered += 1;
+  }
+
+  if (total === 0) return fallback;
+  return uncovered / total > 0.4 ? fallback : trimmed;
+}
+
+/** True when `displayName` fell back, so a row can drop the duplicate handle. */
+export function isHandleFallback(label: string, handle: string): boolean {
+  return label === `@${handle}`;
 }
 
 const AVATAR_TINTS = [

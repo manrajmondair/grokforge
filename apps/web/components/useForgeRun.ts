@@ -37,6 +37,13 @@ export interface ForgeRunState {
   heroImage: HeroImage | null;
   reply: ReplyDraft | null;
   result: ForgeRunResult | null;
+  /**
+   * Id of the persisted copy of this run; null until /api/runs answers, and
+   * null forever when storage is unconfigured or the save failed. Optional
+   * because synthetic states elsewhere in the app stand in for a run that never
+   * reached the archive — the reducer always sets it.
+   */
+  shareId?: string | null;
   error: string | null;
   startedAt: number | null;
   finishedAt: number | null;
@@ -62,6 +69,7 @@ const IDLE: ForgeRunState = {
   heroImage: null,
   reply: null,
   result: null,
+  shareId: null,
   error: null,
   startedAt: null,
   finishedAt: null,
@@ -71,6 +79,7 @@ type Action =
   | { type: "start"; url: string }
   | { type: "event"; event: ForgeEvent; key: number }
   | { type: "fail"; message: string; key: number }
+  | { type: "share"; id: string }
   | { type: "reset" };
 
 function asObject(data: unknown): Record<string, unknown> | null {
@@ -248,6 +257,9 @@ function reducer(state: ForgeRunState, action: Action): ForgeRunState {
         ],
       };
 
+    case "share":
+      return { ...state, shareId: action.id };
+
     case "reset":
       return { ...IDLE, stages: freshStages() };
 
@@ -271,6 +283,35 @@ export function useForgeRun() {
     return keyRef.current;
   }, []);
 
+  /**
+   * Fire-and-forget archival of a finished run so it can be shared as a link.
+   * Never awaited by the run, never surfaced as an error: a share id that does
+   * not arrive simply means the copy pill stays hidden. The controller is the
+   * run's identity — a late answer for a run the user already reset or
+   * restarted is dropped rather than pinned to the wrong result.
+   */
+  const persistRun = useCallback(
+    (result: ForgeRunResult, controller: AbortController) => {
+      void (async () => {
+        try {
+          const response = await fetch("/api/runs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(result),
+          });
+          if (!response.ok) return;
+          const body = (await response.json()) as { id?: unknown };
+          if (typeof body?.id !== "string" || !body.id) return;
+          if (abortRef.current !== controller || controller.signal.aborted) return;
+          dispatch({ type: "share", id: body.id });
+        } catch {
+          // Sharing is a bonus on top of a run that already succeeded.
+        }
+      })();
+    },
+    [],
+  );
+
   const start = useCallback(
     async (url: string, options?: { replay?: boolean }) => {
       const target = url.trim();
@@ -282,6 +323,16 @@ export function useForgeRun() {
       abortRef.current = controller;
 
       dispatch({ type: "start", url: target });
+
+      // One place where every event lands, so the terminal done-complete can
+      // kick off archival from either phase's stream.
+      const onEvent = (event: ForgeEvent) => {
+        dispatch({ type: "event", event, key: nextKey() });
+        if (event.stage !== "done" || event.status !== "complete") return;
+        const result = event.data as ForgeRunResult | undefined;
+        // Nothing worth a permalink without a prototype to show at the end.
+        if (result?.prototype) persistRun(result, controller);
+      };
 
       try {
         const response = await fetch("/api/forge", {
@@ -297,9 +348,7 @@ export function useForgeRun() {
           );
         }
 
-        const outcome = await consumeStream(response, controller, (event) => {
-          dispatch({ type: "event", event, key: nextKey() });
-        });
+        const outcome = await consumeStream(response, controller, onEvent);
 
         if (outcome.kind === "handoff") {
           const buildResponse = await fetch("/api/forge", {
@@ -313,9 +362,7 @@ export function useForgeRun() {
               `Build phase returned ${buildResponse.status} ${buildResponse.statusText}`.trim(),
             );
           }
-          const built = await consumeStream(buildResponse, controller, (event) => {
-            dispatch({ type: "event", event, key: nextKey() });
-          });
+          const built = await consumeStream(buildResponse, controller, onEvent);
           if (built.kind === "dead" && !controller.signal.aborted) {
             dispatch({
               type: "fail",
@@ -340,7 +387,7 @@ export function useForgeRun() {
         });
       }
     },
-    [nextKey],
+    [nextKey, persistRun],
   );
 
   const reset = useCallback(() => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { ForgeRunState } from "./useForgeRun";
 import {
   MeterRow,
@@ -35,6 +36,25 @@ export function ResultView({
 }) {
   const { validation, spec, prototype, reply, post, extraction, heroImage, error } =
     state;
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
+  async function copyShareLink() {
+    if (!state.shareId) return;
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/run/${state.shareId}`,
+      );
+      setCopied(true);
+    } catch {
+      // Clipboard permission denied — the link is still reachable from the URL.
+    }
+  }
 
   if (error && !validation) {
     return (
@@ -69,14 +89,26 @@ export function ResultView({
           <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
           <span className="label">Run complete</span>
         </div>
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
-          style={{ borderColor: "var(--line, #1f2228)", color: "var(--ink)" }}
-        >
-          Forge another
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {state.shareId ? (
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-colors hover:text-[color:var(--ink)]"
+              style={{ color: copied ? "var(--ink)" : "var(--ink-dim)" }}
+            >
+              {copied ? "Copied" : "Copy share link"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors hover:border-[color:var(--seam-lit)]"
+            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+          >
+            Forge another
+          </button>
+        </div>
       </div>
 
       {/* ---- verdict banner ---- */}
@@ -232,7 +264,7 @@ export function ResultView({
                   <span
                     className="mono mt-[3px] shrink-0 text-[11px] font-medium"
                     style={{
-                      color: i === 0 ? "var(--abort)" : "rgba(255,255,255,0.25)",
+                      color: i === 0 ? "var(--abort)" : "var(--ink-whisper)",
                     }}
                   >
                     R{String(i + 1).padStart(2, "0")}
@@ -265,7 +297,7 @@ export function ResultView({
                     >
                       <span
                         className="shrink-0"
-                        style={{ color: "rgba(255,255,255,0.25)" }}
+                        style={{ color: "var(--ink-whisper)" }}
                       >
                         —
                       </span>

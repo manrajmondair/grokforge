@@ -29,7 +29,7 @@ export function SectionHeading({
       {code ? (
         <span
           className="mono text-[11px]"
-          style={{ color: "rgba(255,255,255,0.25)" }}
+          style={{ color: "var(--ink-whisper)" }}
         >
           {code}
         </span>
@@ -135,7 +135,7 @@ export function ScoreDial({
           </span>
           <span
             className="mt-2 text-[13px] font-medium"
-            style={{ color: "rgba(255,255,255,0.25)" }}
+            style={{ color: "var(--ink-whisper)" }}
           >
             / 100
           </span>
@@ -166,7 +166,7 @@ export function MeterRow({
       </div>
       <div
         className="mt-2 h-1 w-full overflow-hidden rounded-full"
-        style={{ background: "rgba(255,255,255,0.08)" }}
+        style={{ background: "var(--seam)" }}
       >
         <div
           className="h-full rounded-full"

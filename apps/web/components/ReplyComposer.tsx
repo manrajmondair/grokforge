@@ -53,7 +53,7 @@ export function ReplyComposer({
               style={{
                 background: "var(--panel)",
                 border: "1px solid var(--seam)",
-                color: "var(--ink-faint)",
+                color: "var(--ink-dim)",
               }}
             >
               {initialsOf(post.authorName)}

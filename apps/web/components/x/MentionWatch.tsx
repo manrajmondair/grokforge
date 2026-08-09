@@ -1,35 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { XPost } from "@forge/artifact-schema";
 import type { XMention } from "@forge/x";
-import { initialsOf } from "../demo-posts";
+import { HIGHLIGHT_MS } from "./useMentions";
+import { X, displayName, isHandleFallback, xInitials } from "./x-data";
 
 /**
  * The inbound edge of the product: people summon the forge by tagging
  * @grokforge on someone else's post, exactly the way they tag @grok. This card
- * polls recent search through /api/mentions and hands the *parent* post to the
- * forge, because the mention is the summons and the parent is the idea.
+ * renders what `useMentions` polls out of recent search and hands the *parent*
+ * post to the forge, because the mention is the summons and the parent is the
+ * idea. Auto-forge closes the loop entirely — a mention lands, a run starts.
  */
 
-const POLL_MS = 12_000;
-const MAX_ROWS = 5;
-const HIGHLIGHT_MS = 2400;
-
-const INK = "#e7e9ea";
-const DIM = "#71767b";
-const SEAM = "#2f3336";
-const BLUE = "#1d9bf0";
-const LIVE = "#00ba7c";
+const INK = X.ink;
+const DIM = X.dim;
+const SEAM = X.border;
+const BLUE = X.blue;
+const LIVE = X.success;
 /** X's right-rail card ground, shared with "What's happening". */
-const CARD = "#16181c";
+const CARD = X.card;
 /** X's inset field ground, used for avatar discs sitting on a card. */
-const FIELD = "#202327";
-
-interface MentionsResponse {
-  mentions: XMention[];
-  newestId: string | null;
-}
+const FIELD = X.field;
 
 /** The post the seeded example row forges — the flock-camera idea. */
 const EXAMPLE_TARGET: XPost = {
@@ -60,11 +53,15 @@ function agoLabel(iso: string): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
-function isMentionsResponse(value: unknown): value is MentionsResponse {
-  return !!value && typeof value === "object" && Array.isArray((value as MentionsResponse).mentions);
-}
-
-function Avatar({ name, dashed }: { name: string; dashed?: boolean }) {
+function Avatar({
+  name,
+  handle,
+  dashed,
+}: {
+  name: string;
+  handle: string;
+  dashed?: boolean;
+}) {
   return (
     <span
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
@@ -74,7 +71,7 @@ function Avatar({ name, dashed }: { name: string; dashed?: boolean }) {
         color: DIM,
       }}
     >
-      {initialsOf(name)}
+      {xInitials(name, handle)}
     </span>
   );
 }
@@ -86,143 +83,138 @@ function ForgePill({ onClick, label }: { onClick: () => void; label: string }) {
       onClick={onClick}
       aria-label={label}
       className="h-8 shrink-0 rounded-full px-4 text-[14px] font-bold transition-opacity hover:opacity-90"
-      style={{ background: BLUE, color: "#fff" }}
+      style={{ background: BLUE, color: X.white }}
     >
       Forge it
     </button>
   );
 }
 
-export default function MentionWatch({ onForge }: { onForge: (post: XPost) => void }) {
-  const [mentions, setMentions] = useState<XMention[]>([]);
-  const [fresh, setFresh] = useState<string[]>([]);
+/** X's settings switch, at the size it uses inside a card row. */
+function Switch({
+  on,
+  onChange,
+  label,
+}: {
+  on: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className="relative h-5 w-[34px] shrink-0 rounded-full transition-colors"
+      style={{ background: on ? BLUE : X.switchOff }}
+    >
+      <span
+        aria-hidden
+        className="absolute top-[2px] h-4 w-4 rounded-full transition-[left] duration-150 ease-out"
+        style={{ left: on ? 16 : 2, background: X.white }}
+      />
+    </button>
+  );
+}
 
-  // Every in-flight poll carries the epoch it started in; a response from an
-  // older epoch is dropped, so a slow request can never overwrite a newer one.
-  const epochRef = useRef(0);
-  const sinceRef = useRef<string | null>(null);
-  const seededRef = useRef(false);
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+function LiveDot() {
+  return (
+    <span className="relative flex h-2 w-2">
+      <span
+        className="gf-live-ring absolute inline-flex h-2 w-2 rounded-full"
+        style={{ background: LIVE }}
+      />
+      <span
+        className="relative inline-flex h-2 w-2 rounded-full"
+        style={{ background: LIVE }}
+      />
+    </span>
+  );
+}
 
-  const markFresh = useCallback((ids: string[]) => {
-    if (!ids.length) return;
-    setFresh((prev) => [...prev, ...ids]);
-    const timer = setTimeout(() => {
-      setFresh((prev) => prev.filter((id) => !ids.includes(id)));
-    }, HIGHLIGHT_MS);
-    timersRef.current.push(timer);
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-
-    const tick = async (): Promise<void> => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      const epoch = ++epochRef.current;
-      try {
-        const since = sinceRef.current;
-        const res = await fetch(`/api/mentions${since ? `?sinceId=${encodeURIComponent(since)}` : ""}`, {
-          cache: "no-store",
-        });
-        if (!res.ok) return;
-        const json: unknown = await res.json();
-        if (!alive || epoch !== epochRef.current || !isMentionsResponse(json)) return;
-
-        if (typeof json.newestId === "string" && json.newestId) {
-          sinceRef.current = json.newestId;
-        }
-
-        const batch = json.mentions.filter((m) => m?.mention?.id);
-        // The first answer is backlog, not news — it arrives without a flash.
-        const announce = seededRef.current;
-        seededRef.current = true;
-        if (!batch.length) return;
-
-        setMentions((prev) => {
-          const seen = new Set(prev.map((m) => m.mention.id));
-          const added = batch.filter((m) => !seen.has(m.mention.id));
-          if (!added.length) return prev;
-          if (announce) markFresh(added.map((m) => m.mention.id));
-          return [...added, ...prev].slice(0, MAX_ROWS);
-        });
-      } catch {
-        // A dropped poll is not an error state — the next tick retries with
-        // the same cursor, so the card just stays as it is.
+/** Keyframes both surfaces share; identical text, so a second copy is inert. */
+function WatchStyles() {
+  return (
+    <style>{`
+      @keyframes gfMentionIn {
+        from { background-color: rgba(29,155,240,0.18); }
+        to { background-color: rgba(29,155,240,0); }
       }
-    };
+      @keyframes gfLivePulse {
+        0% { transform: scale(1); opacity: 0.6; }
+        70% { transform: scale(2.8); opacity: 0; }
+        100% { transform: scale(2.8); opacity: 0; }
+      }
+      .gf-mention-in { animation: gfMentionIn ${HIGHLIGHT_MS}ms ease-out 1; }
+      .gf-live-ring { animation: gfLivePulse 2s ease-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .gf-mention-in, .gf-live-ring { animation: none; }
+      }
+    `}</style>
+  );
+}
 
-    void tick();
-    const interval = setInterval(() => void tick(), POLL_MS);
-    const onVisible = (): void => {
-      if (!document.hidden) void tick();
-    };
-    document.addEventListener("visibilitychange", onVisible);
+export interface MentionWatchProps {
+  mentions: XMention[];
+  /** ids flashing as newly arrived */
+  fresh: string[];
+  /** whether an inbound mention should start its run without a click */
+  auto: boolean;
+  onAuto: (next: boolean) => void;
+  onForge: (post: XPost) => void;
+}
 
-    return () => {
-      alive = false;
-      epochRef.current += 1;
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisible);
-      for (const timer of timersRef.current) clearTimeout(timer);
-      timersRef.current = [];
-    };
-  }, [markFresh]);
-
+export default function MentionWatch({
+  mentions,
+  fresh,
+  auto,
+  onAuto,
+  onForge,
+}: MentionWatchProps) {
   return (
     <section
-      className="mt-2 overflow-hidden rounded-2xl"
+      className="overflow-hidden rounded-2xl"
       style={{ background: CARD }}
       aria-label="grokforge mentions"
     >
-      <style>{`
-        @keyframes gfMentionIn {
-          from { background-color: rgba(29,155,240,0.18); }
-          to { background-color: rgba(29,155,240,0); }
-        }
-        @keyframes gfLivePulse {
-          0% { transform: scale(1); opacity: 0.6; }
-          70% { transform: scale(2.8); opacity: 0; }
-          100% { transform: scale(2.8); opacity: 0; }
-        }
-        .gf-mention-in { animation: gfMentionIn ${HIGHLIGHT_MS}ms ease-out 1; }
-        .gf-live-ring { animation: gfLivePulse 2s ease-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .gf-mention-in, .gf-live-ring { animation: none; }
-        }
-      `}</style>
+      <WatchStyles />
 
       <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-3">
         <h2 className="text-[20px] font-extrabold leading-6" style={{ color: INK }}>
           @grokforge mentions
         </h2>
         <span className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span
-              className="gf-live-ring absolute inline-flex h-2 w-2 rounded-full"
-              style={{ background: LIVE }}
-            />
-            <span
-              className="relative inline-flex h-2 w-2 rounded-full"
-              style={{ background: LIVE }}
-            />
-          </span>
+          <LiveDot />
           <span className="text-[13px]" style={{ color: DIM }}>
             live
           </span>
         </span>
       </header>
 
+      <div className="flex items-center justify-between gap-3 px-4 pb-3">
+        <span className="min-w-0 text-[13px] leading-4" style={{ color: DIM }}>
+          Auto-forge
+          <span className="block" style={{ color: auto ? BLUE : DIM }}>
+            {auto ? "New mentions run themselves" : "Off — forge each one by hand"}
+          </span>
+        </span>
+        <Switch
+          on={auto}
+          onChange={onAuto}
+          label="Automatically forge new mentions"
+        />
+      </div>
+
       {mentions.length === 0 ? (
-        <div className="p-3">
-          <div
-            className="rounded-xl p-3"
-            style={{ border: `1px dashed ${SEAM}` }}
-          >
+        <div className="p-3 pt-0">
+          <div className="rounded-xl p-3" style={{ border: `1px dashed ${SEAM}` }}>
             <div className="mb-2 text-[13px] leading-4" style={{ color: DIM }}>
               Example — reply @grokforge to any idea post
             </div>
             <div className="flex items-start gap-3">
-              <Avatar name="You" dashed />
+              <Avatar name="You" handle="yourhandle" dashed />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-1">
                   <span className="text-[15px] font-bold" style={{ color: INK }}>
@@ -251,23 +243,27 @@ export default function MentionWatch({ onForge }: { onForge: (post: XPost) => vo
           {mentions.map((entry) => {
             const target = entry.parent ?? entry.mention;
             const stamp = agoLabel(entry.mention.createdAt);
+            const handle = entry.mention.authorUsername;
+            const name = displayName(entry.mention.authorName, handle);
             return (
               <li
                 key={entry.mention.id}
-                className={`flex items-start gap-3 px-4 py-3 ${
+                className={`flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[rgba(231,233,234,0.03)] ${
                   fresh.includes(entry.mention.id) ? "gf-mention-in" : ""
                 }`}
                 style={{ borderTop: `1px solid ${SEAM}` }}
               >
-                <Avatar name={entry.mention.authorName} />
+                <Avatar name={entry.mention.authorName} handle={handle} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-1">
                     <span className="truncate text-[15px] font-bold" style={{ color: INK }}>
-                      {entry.mention.authorName}
+                      {name}
                     </span>
-                    <span className="truncate text-[15px]" style={{ color: DIM }}>
-                      @{entry.mention.authorUsername}
-                    </span>
+                    {isHandleFallback(name, handle) ? null : (
+                      <span className="truncate text-[15px]" style={{ color: DIM }}>
+                        @{handle}
+                      </span>
+                    )}
                     {stamp ? (
                       <span className="text-[15px]" style={{ color: DIM }}>
                         · {stamp}
@@ -293,5 +289,66 @@ export default function MentionWatch({ onForge }: { onForge: (post: XPost) => vo
         </ul>
       )}
     </section>
+  );
+}
+
+/**
+ * The same card on a phone, where the right rail is gone: a pill in the
+ * timeline that opens it. The audience moment — a mention landing live — has to
+ * survive on the screen most of the room is holding.
+ */
+export function MentionStrip({
+  open,
+  onOpen,
+  ...card
+}: MentionWatchProps & { open: boolean; onOpen: (next: boolean) => void }): ReactNode {
+  return (
+    <div className="border-b lg:hidden" style={{ borderColor: SEAM }}>
+      <WatchStyles />
+      <button
+        type="button"
+        onClick={() => onOpen(!open)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-[rgba(231,233,234,0.03)]"
+      >
+        <span
+          className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-bold"
+          style={{ background: X.blueWash, color: BLUE }}
+        >
+          <LiveDot />
+          @grokforge — live
+        </span>
+        {card.mentions.length ? (
+          <span className="text-[13px]" style={{ color: DIM }}>
+            {card.mentions.length}
+          </span>
+        ) : null}
+        <span
+          aria-hidden
+          className="ml-auto transition-transform duration-150"
+          style={{ color: DIM, transform: open ? "rotate(180deg)" : "none" }}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            focusable="false"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </span>
+      </button>
+
+      {open ? (
+        <div className="px-2 pb-2">
+          <MentionWatch {...card} />
+        </div>
+      ) : null}
+    </div>
   );
 }

@@ -2,16 +2,25 @@
 
 // The center column: X's sticky header, the standing composer, and the rows.
 
+import type { ReactNode } from "react";
 import type { ForgeRunState } from "@/components/useForgeRun";
 import { ViewerAvatar } from "./bits";
 import type { XView } from "./Sidebar";
 import { XPostRow } from "./XPostRow";
 import { X, type ForgeReply, type TimelineItem } from "./x-data";
 
-const TABS = ["For you", "Following"] as const;
+/** Following is real here: it is the feed of posts the forge has answered. */
+export type TimelineTab = "foryou" | "following";
+
+const TABS: ReadonlyArray<{ id: TimelineTab; label: string }> = [
+  { id: "foryou", label: "For you" },
+  { id: "following", label: "Following" },
+];
 
 interface TimelineProps {
   view: XView;
+  tab: TimelineTab;
+  onTab: (tab: TimelineTab) => void;
   items: TimelineItem[];
   replyFor: (item: TimelineItem) => ForgeReply | null;
   openThreads: Record<string, boolean>;
@@ -19,6 +28,10 @@ interface TimelineProps {
   runPostId: string | null;
   runState: ForgeRunState;
   runErrors: Record<string, string>;
+  /** client clock for relative stamps; null until the shell has mounted */
+  now: number | null;
+  /** the mention card, folded into the feed on screens without a right rail */
+  mentionStrip: ReactNode;
   onCompose: (id: string) => void;
   onCancelCompose: () => void;
   onSubmit: (item: TimelineItem, replay: boolean) => void;
@@ -28,6 +41,8 @@ interface TimelineProps {
 
 export function Timeline({
   view,
+  tab,
+  onTab,
   items,
   replyFor,
   openThreads,
@@ -35,12 +50,16 @@ export function Timeline({
   runPostId,
   runState,
   runErrors,
+  now,
+  mentionStrip,
   onCompose,
   onCancelCompose,
   onSubmit,
   onToggleThread,
   onOpenPrototype,
 }: TimelineProps) {
+  const forgedOnly = view === "forge" || tab === "following";
+
   return (
     <main
       className="min-h-screen w-full min-w-0 max-w-[600px] border-x"
@@ -56,28 +75,35 @@ export function Timeline({
           </h1>
         </div>
         <div className="flex border-b" style={{ borderColor: X.border }}>
-          {TABS.map((tab, index) => (
-            <button
-              key={tab}
-              type="button"
-              className="relative flex h-[53px] flex-1 items-center justify-center text-[15px] transition-colors hover:bg-[rgba(231,233,234,0.03)]"
-              style={{
-                color: index === 0 ? X.ink : X.dim,
-                fontWeight: index === 0 ? 700 : 400,
-              }}
-            >
-              {tab}
-              {index === 0 ? (
-                <span
-                  aria-hidden
-                  className="absolute bottom-0 h-1 w-14 rounded-full"
-                  style={{ background: X.blue }}
-                />
-              ) : null}
-            </button>
-          ))}
+          {TABS.map(({ id, label }) => {
+            const active = id === tab;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onTab(id)}
+                className="relative flex h-[53px] flex-1 items-center justify-center text-[15px] transition-colors hover:bg-[rgba(231,233,234,0.03)]"
+                style={{
+                  color: active ? X.ink : X.dim,
+                  fontWeight: active ? 700 : 400,
+                }}
+              >
+                {label}
+                {active ? (
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 h-1 w-14 rounded-full"
+                    style={{ background: X.blue }}
+                  />
+                ) : null}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {mentionStrip}
 
       <div
         className="flex gap-3 border-b px-4 py-3"
@@ -91,7 +117,7 @@ export function Timeline({
           <button
             type="button"
             className="h-9 shrink-0 rounded-full px-4 text-[15px] font-bold transition-opacity hover:opacity-90"
-            style={{ background: X.blue, color: "#ffffff" }}
+            style={{ background: X.blue, color: X.white }}
           >
             Post
           </button>
@@ -99,8 +125,10 @@ export function Timeline({
       </div>
 
       {items.length === 0 ? (
-        <p className="px-4 py-10 text-[15px]" style={{ color: X.dim }}>
-          Nothing forged yet. Reply to a post with @grokforge to start a run.
+        <p className="px-4 py-10 text-[15px] leading-5" style={{ color: X.dim }}>
+          {forgedOnly
+            ? "Nothing forged yet — reply @grokforge to any post here and it shows up in this tab."
+            : "Nothing to show. Reply to a post with @grokforge to start a run."}
         </p>
       ) : null}
 
@@ -116,6 +144,7 @@ export function Timeline({
             running={runPostId === id && runState.phase === "running"}
             runState={runPostId === id ? runState : null}
             runError={runErrors[id] ?? null}
+            now={now}
             onCompose={() => onCompose(id)}
             onCancelCompose={onCancelCompose}
             onSubmit={(replay) => onSubmit(item, replay)}

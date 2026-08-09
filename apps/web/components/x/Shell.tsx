@@ -7,11 +7,14 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { XPost } from "@forge/artifact-schema";
+import type { XMention } from "@forge/x";
 import { useForgeRun } from "@/components/useForgeRun";
 import { loadCaptureAssets, type CaptureAssets } from "./foundry-assets";
+import { MentionStrip, type MentionWatchProps } from "./MentionWatch";
 import { RightRail, type TrendItem } from "./RightRail";
 import { Sidebar, type XView } from "./Sidebar";
-import { Timeline } from "./Timeline";
+import { Timeline, type TimelineTab } from "./Timeline";
+import { useMentions } from "./useMentions";
 import {
   REPLAY_POST_ID,
   X,
@@ -39,6 +42,7 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
   const { state, start } = useForgeRun();
 
   const [view, setView] = useState<XView>("home");
+  const [tab, setTab] = useState<TimelineTab>("foryou");
   const [assets, setAssets] = useState<Record<string, CaptureAssets>>({});
   const [extras, setExtras] = useState<TimelineItem[]>([]);
   const [composingId, setComposingId] = useState<string | null>(null);
@@ -47,6 +51,15 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
   const [runErrors, setRunErrors] = useState<Record<string, string>>({});
   const [runPostId, setRunPostId] = useState<string | null>(null);
   const [overlay, setOverlay] = useState<ForgeReply | null>(null);
+  const [autoForge, setAutoForge] = useState(false);
+  const [mentionsOpen, setMentionsOpen] = useState(false);
+
+  // Relative stamps need a clock the server does not have. Taking it once per
+  // render keeps every row in a paint agreeing, with no timer anywhere; before
+  // mount the rows fall back to the absolute date, so hydration matches.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const now = mounted ? Date.now() : null;
 
   // Runs whose outcome has already been folded into state — a finished run
   // keeps emitting the same terminal state, and it must land exactly once.
@@ -118,12 +131,18 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
     [results, assets],
   );
 
+  // Following is the forged feed: posts @grokforge has already answered, plus
+  // whatever is being forged right now so a run started here does not vanish
+  // out from under the person watching it.
+  const forgedOnly = view === "forge" || tab === "following";
   const visible = useMemo(
     () =>
-      view === "forge"
-        ? items.filter((item) => Boolean(replyFor(item)))
+      forgedOnly
+        ? items.filter(
+            (item) => Boolean(replyFor(item)) || item.post.id === runPostId,
+          )
         : items,
-    [items, view, replyFor],
+    [items, forgedOnly, replyFor, runPostId],
   );
 
   const trends = useMemo<TrendItem[]>(
@@ -199,6 +218,64 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
     [extras, timeline, start],
   );
 
+  // Auto-forge: a mention lands and the run starts itself. Every parent post
+  // fires at most once — the set below remembers what has already been claimed,
+  // including the backlog the first poll returns — and while a run is in flight
+  // arrivals are skipped rather than queued, leaving the manual button.
+  const autoClaimed = useRef<Set<string>>(new Set());
+  const onMentionBatch = useCallback(
+    (entries: XMention[], announced: boolean) => {
+      if (!announced) {
+        for (const entry of entries) {
+          autoClaimed.current.add((entry.parent ?? entry.mention).id);
+        }
+        return;
+      }
+      if (!autoForge || state.phase === "running") return;
+      for (const entry of entries) {
+        const target = entry.parent ?? entry.mention;
+        if (autoClaimed.current.has(target.id)) continue;
+        autoClaimed.current.add(target.id);
+        forgeMention(target);
+        return;
+      }
+    },
+    [autoForge, state.phase, forgeMention],
+  );
+
+  const { mentions, fresh } = useMentions(onMentionBatch);
+
+  const watch: MentionWatchProps = {
+    mentions,
+    fresh,
+    auto: autoForge,
+    onAuto: setAutoForge,
+    onForge: forgeMention,
+  };
+
+  // Stage control. `?post=<id>` scrolls to a post and opens its composer;
+  // `?autoplay=replay` runs the captured stream on the flock post outright.
+  const deepLinked = useRef(false);
+  useEffect(() => {
+    if (deepLinked.current) return;
+    deepLinked.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("autoplay") === "replay") {
+      const target = items.find((item) => item.post.id === REPLAY_POST_ID);
+      if (target) {
+        focusPost(REPLAY_POST_ID);
+        submit(target, true);
+        return;
+      }
+    }
+
+    const postId = params.get("post");
+    if (!postId || !items.some((item) => item.post.id === postId)) return;
+    setComposingId(postId);
+    focusPost(postId);
+  }, [items, submit]);
+
   const openTrend = useCallback(
     (postId: string) => {
       ensureAssets();
@@ -240,6 +317,8 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
 
         <Timeline
           view={view}
+          tab={tab}
+          onTab={setTab}
           items={visible}
           replyFor={replyFor}
           openThreads={openThreads}
@@ -247,6 +326,14 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
           runPostId={runPostId}
           runState={state}
           runErrors={runErrors}
+          now={now}
+          mentionStrip={
+            <MentionStrip
+              {...watch}
+              open={mentionsOpen}
+              onOpen={setMentionsOpen}
+            />
+          }
           onCompose={setComposingId}
           onCancelCompose={() => setComposingId(null)}
           onSubmit={submit}
@@ -254,7 +341,7 @@ export function Shell({ captures }: { captures: CaptureLite[] }) {
           onOpenPrototype={openPrototype}
         />
 
-        <RightRail onForge={forgeMention} trends={trends} onOpenTrend={openTrend} />
+        <RightRail watch={watch} trends={trends} onOpenTrend={openTrend} />
       </div>
 
       {overlay && overlayHtml ? (

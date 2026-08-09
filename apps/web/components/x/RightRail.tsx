@@ -3,8 +3,7 @@
 // Right rail: search, the live @grokforge mention watch, and a trends card
 // whose trends are the runs this account has already forged.
 
-import type { XPost } from "@forge/artifact-schema";
-import MentionWatch from "./MentionWatch";
+import MentionWatch, { type MentionWatchProps } from "./MentionWatch";
 import { IconSearch } from "./icons";
 import { VERDICT_COLOR, VERDICT_WORD, X, clampScore, type Verdict } from "./x-data";
 
@@ -17,7 +16,8 @@ export interface TrendItem {
 }
 
 interface RightRailProps {
-  onForge: (post: XPost) => void;
+  /** everything the mention card needs, owned by the shell */
+  watch: MentionWatchProps;
   trends: TrendItem[];
   onOpenTrend: (postId: string) => void;
 }
@@ -31,7 +31,7 @@ const FOOTER_LINKS = [
   "More",
 ];
 
-export function RightRail({ onForge, trends, onOpenTrend }: RightRailProps) {
+export function RightRail({ watch, trends, onOpenTrend }: RightRailProps) {
   return (
     <aside className="sticky top-0 ml-4 hidden h-screen w-[350px] shrink-0 flex-col overflow-y-auto pb-10 lg:flex">
       <div className="sticky top-0 z-10 pb-2 pt-1" style={{ background: X.ground }}>
@@ -44,7 +44,9 @@ export function RightRail({ onForge, trends, onOpenTrend }: RightRailProps) {
         </div>
       </div>
 
-      <MentionWatch onForge={onForge} />
+      <div className="mt-2">
+        <MentionWatch {...watch} />
+      </div>
 
       <section
         className="mt-4 overflow-hidden rounded-2xl"

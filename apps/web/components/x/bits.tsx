@@ -19,7 +19,7 @@ export function Avatar({ name, seed, size = 40 }: AvatarProps) {
         width: size,
         height: size,
         background: avatarTint(seed),
-        color: "#ffffff",
+        color: X.white,
         fontSize: Math.round(size * 0.34),
       }}
     >
@@ -37,8 +37,8 @@ export function ForgeAvatar({ size = 40 }: { size?: number }) {
       style={{
         width: size,
         height: size,
-        background: "linear-gradient(140deg, #1d9bf0 0%, #0d5c94 100%)",
-        color: "#ffffff",
+        background: `linear-gradient(140deg, ${X.blue} 0%, ${X.blueDeep} 100%)`,
+        color: X.white,
       }}
     >
       <IconAnvil size={Math.round(size * 0.55)} />
@@ -52,7 +52,7 @@ export function ViewerAvatar({ size = 40 }: { size?: number }) {
     <span
       aria-hidden
       className="flex shrink-0 items-center justify-center rounded-full"
-      style={{ width: size, height: size, background: "#333639", color: "#8b98a5" }}
+      style={{ width: size, height: size, background: X.avatar, color: X.avatarInk }}
     >
       <svg
         width={Math.round(size * 0.62)}
@@ -69,13 +69,15 @@ export function ViewerAvatar({ size = 40 }: { size?: number }) {
   );
 }
 
-/** Renders @mentions and #tags in X blue, everything else as body text. */
+/** Renders @mentions, #tags and links in X blue, everything else as body text. */
+const ENTITY = /(https?:\/\/[^\s]+|[@#][A-Za-z0-9_]+)/g;
+
 export function RichText({ text }: { text: string }) {
-  const parts = text.split(/([@#][A-Za-z0-9_]+)/g);
   return (
     <>
-      {parts.map((part, index) =>
-        /^[@#][A-Za-z0-9_]+$/.test(part) ? (
+      {text.split(ENTITY).map((part, index) =>
+        // The split keeps its capture groups, so every other chunk is a match.
+        index % 2 === 1 ? (
           <span key={index} style={{ color: X.blue }}>
             {part}
           </span>

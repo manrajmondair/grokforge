@@ -3,7 +3,6 @@
 // The payoff: @grokforge's threaded reply, rendered as X renders any verified
 // account's reply — copy, verdict, and the prototype as a link card.
 
-import { compactNumber } from "@/components/demo-posts";
 import { Action, ForgeAvatar, RichText } from "./bits";
 import {
   IconLike,
@@ -19,6 +18,7 @@ import {
   VERDICT_WORD,
   X,
   clampScore,
+  xCount,
   type ForgeReply,
 } from "./x-data";
 
@@ -144,27 +144,29 @@ export function ForgeThread({ reply, seed, onOpenPrototype }: ForgeThreadProps) 
           <Action
             icon={<IconReply />}
             label="Reply"
-            count={compactNumber(8 + (seed % 40))}
+            count={xCount(8 + (seed % 40))}
             tone="blue"
           />
           <Action
             icon={<IconRepost />}
             label="Repost"
-            count={compactNumber(20 + (seed % 200))}
+            count={xCount(20 + (seed % 200))}
             tone="green"
           />
           <Action
             icon={<IconLike />}
             label="Like"
-            count={compactNumber(likes)}
+            count={xCount(likes)}
             tone="red"
           />
-          <Action
-            icon={<IconViews />}
-            label="Views"
-            count={compactNumber(likes * 74)}
-            tone="blue"
-          />
+          <span className="hidden min-[500px]:block">
+            <Action
+              icon={<IconViews />}
+              label="Views"
+              count={xCount(likes * 74)}
+              tone="blue"
+            />
+          </span>
           <Action icon={<IconShare />} label="Share" tone="blue" />
         </div>
       </div>

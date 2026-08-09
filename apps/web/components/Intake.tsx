@@ -141,7 +141,7 @@ export function Intake({ onSubmit }: IntakeProps) {
 
           <h1
             className="display mt-6 text-[clamp(2.6rem,6vw,3.75rem)] leading-[1.0]"
-            style={{ color: "var(--ink)", letterSpacing: "-0.025em" }}
+            style={{ color: "var(--ink)" }}
           >
             Every idea on X,
             <br />
@@ -178,7 +178,7 @@ export function Intake({ onSubmit }: IntakeProps) {
               <button
                 type="submit"
                 disabled={!url.trim()}
-                className="shrink-0 rounded-full px-5 py-2 text-[14px] font-medium transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-medium transition-opacity duration-150 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
                 style={{ background: "var(--ink)", color: "#0a0a0a" }}
               >
                 Forge it
@@ -201,14 +201,15 @@ export function Intake({ onSubmit }: IntakeProps) {
                 key={post.id}
                 type="button"
                 onClick={(e) => pick(post, e.shiftKey)}
-                className="panel p-5 text-left transition-colors duration-150 hover:bg-[#202020]"
+                className="panel p-5 text-left transition-colors duration-150 hover:bg-[color:var(--panel-lit)]"
                 style={{ borderColor: "var(--seam)" }}
               >
                 <div className="flex items-start gap-3">
                   <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-medium"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
                     style={{
-                      background: "rgba(255,255,255,0.08)",
+                      background: "var(--panel)",
+                      border: "1px solid var(--seam)",
                       color: "var(--ink-dim)",
                     }}
                   >
@@ -231,7 +232,7 @@ export function Intake({ onSubmit }: IntakeProps) {
                     </div>
                     <p
                       className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed"
-                      style={{ color: "rgba(255,255,255,0.7)" }}
+                      style={{ color: "var(--ink)" }}
                     >
                       {post.text}
                     </p>
