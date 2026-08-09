@@ -3,6 +3,14 @@
 import { useState, type FormEvent } from "react";
 import type { XPost } from "@forge/artifact-schema";
 import { DEMO_POSTS, compactNumber, initialsOf } from "./demo-posts";
+import dynamic from "next/dynamic";
+
+// The archive carries captured prototypes (~750KB) — keep it out of the
+// landing bundle and let it stream in after hydration.
+const FoundryArchive = dynamic(
+  () => import("./FoundryArchive").then((m) => m.FoundryArchive),
+  { ssr: false },
+);
 
 interface IntakeProps {
   onSubmit: (url: string, options?: { replay?: boolean }) => void;
@@ -178,6 +186,8 @@ export function Intake({ onSubmit }: IntakeProps) {
           ))}
         </div>
       </section>
+
+      <FoundryArchive />
     </div>
   );
 }

@@ -50,6 +50,11 @@ function isExternal(url: string): boolean {
  * Strip the tags that would otherwise make a network request. The iframe is
  * sandboxed without network access, so any survivor renders as a broken asset.
  */
+import { TAILWIND_RUNTIME_JS } from "./tailwind-runtime";
+
+/** Generated markup that leans on utility classes needs the runtime inlined. */
+const UTILITY_CLASS = /class="[^"]*\b(?:flex|grid|h-screen|px-\d|py-\d|rounded-|bg-(?:slate|gray|zinc|white|black|\[)|text-(?:xl|2xl|3xl|sm|xs|\[))/;
+
 export function stripExternalRequests(html: string): string {
   let out = html;
 
@@ -63,8 +68,11 @@ export function stripExternalRequests(html: string): string {
     (match, _q, dq, sq, bare) => (isExternal(dq ?? sq ?? bare ?? "") ? "" : match),
   );
 
+  // Google Fonts URLs contain semicolons (wght@400;500), so the statement
+  // must be consumed through its closing quote/paren — never stop at the
+  // first semicolon or a fragment survives and poisons the whole stylesheet.
   out = out.replace(
-    /@import\s+(?:url\()?\s*["']?(?:https?:)?\/\/[^;]*;?/gi,
+    /@import\s+(?:url\(\s*)?["']?(?:https?:)?\/\/[^"')]+["']?\s*\)?\s*;?/gi,
     "",
   );
 
@@ -72,6 +80,10 @@ export function stripExternalRequests(html: string): string {
     /<img\b[^>]*\bsrc\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>/gi,
     (match, _q, dq, sq, bare) => (isExternal(dq ?? sq ?? bare ?? "") ? "" : match),
   );
+
+  if (UTILITY_CLASS.test(out)) {
+    out = injectHead(out, `<script>${TAILWIND_RUNTIME_JS}</script>`);
+  }
 
   return injectRuntimeGuards(out);
 }
@@ -87,17 +99,21 @@ export function stripExternalRequests(html: string): string {
 const RUNTIME_GUARDS = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:;"><script>(function(){function mem(){var s={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(s,k)?s[k]:null},setItem:function(k,v){s[k]=String(v)},removeItem:function(k){delete s[k]},clear:function(){s={}},key:function(i){return Object.keys(s)[i]||null},get length(){return Object.keys(s).length}}}try{window.localStorage.length}catch(e){Object.defineProperty(window,"localStorage",{value:mem()})}try{window.sessionStorage.length}catch(e){Object.defineProperty(window,"sessionStorage",{value:mem()})}})();</script>`;
 
 function injectRuntimeGuards(html: string): string {
+  return injectHead(html, RUNTIME_GUARDS);
+}
+
+function injectHead(html: string, payload: string): string {
   const head = /<head\b[^>]*>/i.exec(html);
   if (head) {
     const at = head.index + head[0].length;
-    return html.slice(0, at) + RUNTIME_GUARDS + html.slice(at);
+    return html.slice(0, at) + payload + html.slice(at);
   }
   const doc = /<html\b[^>]*>/i.exec(html);
   if (doc) {
     const at = doc.index + doc[0].length;
-    return html.slice(0, at) + `<head>${RUNTIME_GUARDS}</head>` + html.slice(at);
+    return html.slice(0, at) + `<head>${payload}</head>` + html.slice(at);
   }
-  return RUNTIME_GUARDS + html;
+  return payload + html;
 }
 
 /** Lowercase, hyphenated filename derived from the product name. */

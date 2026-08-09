@@ -106,6 +106,11 @@ export interface ReplyDraft {
   text: string;
 }
 
+export interface HeroImage {
+  /** data: URI (image/jpeg) — durable, no external fetch at render time */
+  dataUri: string;
+}
+
 export interface ForgeRunResult {
   post: XPost;
   extraction: IdeaExtraction;
@@ -113,4 +118,6 @@ export interface ForgeRunResult {
   spec: BuildSpec | null; // null when verdict === "skip"
   prototype: PrototypeArtifact | null;
   reply: ReplyDraft | null;
+  /** product hero shot from Grok Imagine; absent/null when not generated */
+  heroImage?: HeroImage | null;
 }

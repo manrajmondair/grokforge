@@ -1,11 +1,17 @@
-import type { ForgeEvent, ForgeRunResult } from "@forge/artifact-schema";
+import type { ForgeEvent, ForgeRunResult, HeroImage } from "@forge/artifact-schema";
 import { runForge } from "@forge/orchestrator";
-import { draftReply, generatePrototype } from "@forge/builders";
+import { draftReply, generateHeroImage, generatePrototype } from "@forge/builders";
 import { FLOCK_REPLAY } from "@/lib/replay-flock";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
+
+// The pipeline is split across two requests so each fits the platform's
+// function-duration ceiling: phase 1 analyzes (fetch -> spec), phase 2 builds
+// (prototype + hero + reply). The client chains them; the console renders one
+// continuous run. Phase 1 hands off with {stage:"done", status:"progress"} —
+// only {stage:"done", status:"complete"} ends a run.
 
 function errorMessage(err: unknown): string {
   const raw =
@@ -24,73 +30,23 @@ function errorMessage(err: unknown): string {
   return "The forge stalled mid-run. Run it again.";
 }
 
-function replayResponse(events: ForgeEvent[]): Response {
-  const encoder = new TextEncoder();
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      let open = true;
-      try {
-        for (const event of events) {
-          if (!open) break;
-          try {
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-          } catch {
-            open = false;
-            break;
-          }
-          // Pace the replay so the console reads like a live run.
-          const beat =
-            event.status === "start" ? 900 : event.stage === "done" ? 0 : 450;
-          if (beat) await new Promise((r) => setTimeout(r, beat));
-        }
-      } finally {
-        try {
-          controller.close();
-        } catch {
-          // Client already disconnected.
-        }
-      }
-    },
-  });
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-store, no-transform",
-      Connection: "keep-alive",
-      "X-Accel-Buffering": "no",
-    },
-  });
+function sseHeaders(): HeadersInit {
+  return {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-store, no-transform",
+    Connection: "keep-alive",
+    // Disables proxy-level response buffering so events arrive as they happen.
+    "X-Accel-Buffering": "no",
+  };
 }
 
-export async function POST(request: Request): Promise<Response> {
-  let url = "";
-  let replay = false;
-  try {
-    const body: unknown = await request.json();
-    if (body && typeof body === "object" && "url" in body) {
-      const raw = (body as { url: unknown }).url;
-      if (typeof raw === "string") url = raw.trim();
-    }
-    if (body && typeof body === "object" && "replay" in body) {
-      replay = (body as { replay: unknown }).replay === true;
-    }
-  } catch {
-    url = "";
-  }
-
-  if (replay) return replayResponse(FLOCK_REPLAY);
-
-  if (!url) {
-    return Response.json({ error: "Missing `url` in request body." }, { status: 400 });
-  }
-
-  const target = url;
+function sseStream(
+  body: (emit: (event: ForgeEvent) => void) => Promise<void>,
+): Response {
   const encoder = new TextEncoder();
-
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let open = true;
-
       const emit = (event: ForgeEvent): void => {
         if (!open) return;
         try {
@@ -99,78 +55,10 @@ export async function POST(request: Request): Promise<Response> {
           open = false;
         }
       };
-
       try {
-        const result: ForgeRunResult = await runForge(target, emit);
-
-        if (result.validation.verdict !== "skip" && result.spec) {
-          const spec = result.spec;
-
-          emit({
-            stage: "generate_prototype",
-            status: "start",
-            message: `Forging a working prototype of ${spec.name}…`,
-          });
-          try {
-            const prototype = await generatePrototype(spec);
-            result.prototype = prototype;
-            emit({
-              stage: "generate_prototype",
-              status: "complete",
-              message: `Prototype compiled — ${prototype.filename} (${prototype.html.length.toLocaleString()} bytes).`,
-              data: prototype,
-            });
-          } catch (err) {
-            // The analysis still stands; report the miss and keep going.
-            console.error("[forge] prototype generation failed:", err);
-            emit({
-              stage: "generate_prototype",
-              status: "complete",
-              message: "Prototype generation failed this run — the verdict and spec stand. Run it again for another attempt.",
-            });
-          }
-
-          emit({
-            stage: "draft_reply",
-            status: "start",
-            message: "Drafting the reply to the original post…",
-          });
-          try {
-            const reply = await draftReply(result.post, spec, result.validation);
-            result.reply = reply;
-            emit({
-              stage: "draft_reply",
-              status: "complete",
-              message: `Reply drafted — ${reply.text.length} characters.`,
-              data: reply,
-            });
-          } catch (err) {
-            console.error("[forge] reply drafting failed:", err);
-            emit({
-              stage: "draft_reply",
-              status: "complete",
-              message: "Reply drafting failed this run — copy the verdict instead.",
-            });
-          }
-        }
-
-        emit({
-          stage: "done",
-          status: "complete",
-          message:
-            result.validation.verdict === "skip"
-              ? "Run complete — idea rejected before build."
-              : result.prototype
-                ? "Run complete — prototype and reply are ready."
-                : "Run complete — analysis ready; prototype generation missed this time.",
-          data: result,
-        });
+        await body(emit);
       } catch (err) {
-        emit({
-          stage: "error",
-          status: "complete",
-          message: errorMessage(err),
-        });
+        emit({ stage: "error", status: "complete", message: errorMessage(err) });
       } finally {
         open = false;
         try {
@@ -181,14 +69,169 @@ export async function POST(request: Request): Promise<Response> {
       }
     },
   });
+  return new Response(stream, { headers: sseHeaders() });
+}
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-store, no-transform",
-      Connection: "keep-alive",
-      // Disables proxy-level response buffering so events arrive as they happen.
-      "X-Accel-Buffering": "no",
-    },
+function replayResponse(events: ForgeEvent[]): Response {
+  return sseStream(async (emit) => {
+    for (const event of events) {
+      emit(event);
+      // Pace the replay so the console reads like a live run.
+      const beat =
+        event.status === "start" ? 900 : event.stage === "done" ? 0 : 450;
+      if (beat) await new Promise((r) => setTimeout(r, beat));
+    }
   });
+}
+
+/** Phase 1: analysis. Ends with a complete done (skip) or a progress done (handoff). */
+function analyzeResponse(target: string): Response {
+  return sseStream(async (emit) => {
+    const result: ForgeRunResult = await runForge(target, emit);
+
+    if (result.validation.verdict === "skip" || !result.spec) {
+      emit({
+        stage: "done",
+        status: "complete",
+        message: "Run complete — idea rejected before build.",
+        data: result,
+      });
+      return;
+    }
+
+    emit({
+      stage: "done",
+      status: "progress",
+      message: "Analysis complete — handing off to the build bay…",
+      data: result,
+    });
+  });
+}
+
+function isRunResult(value: unknown): value is ForgeRunResult {
+  if (!value || typeof value !== "object") return false;
+  const bag = value as Record<string, unknown>;
+  return (
+    !!bag["post"] &&
+    !!bag["extraction"] &&
+    !!bag["validation"] &&
+    !!bag["spec"]
+  );
+}
+
+/** Phase 2: the build bay. Prototype + hero concurrently, then the reply. */
+function buildResponse(result: ForgeRunResult): Response {
+  return sseStream(async (emit) => {
+    const spec = result.spec;
+    if (!spec) {
+      emit({
+        stage: "done",
+        status: "complete",
+        message: "Nothing to build — no spec in the handoff.",
+        data: result,
+      });
+      return;
+    }
+
+    emit({
+      stage: "generate_prototype",
+      status: "start",
+      message: `Forging a working prototype of ${spec.name}…`,
+    });
+
+    // Hero renders while the prototype compiles. generateHeroImage never
+    // throws; the catch guards against an unhandled rejection regardless.
+    const heroPromise: Promise<HeroImage | null> = generateHeroImage(spec).catch(
+      () => null,
+    );
+
+    try {
+      const prototype = await generatePrototype(spec);
+      result.prototype = prototype;
+      emit({
+        stage: "generate_prototype",
+        status: "complete",
+        message: `Prototype compiled — ${prototype.filename} (${prototype.html.length.toLocaleString()} bytes).`,
+        data: prototype,
+      });
+    } catch (err) {
+      // The analysis still stands; report the miss and keep going.
+      console.error("[forge] prototype generation failed:", err);
+      emit({
+        stage: "generate_prototype",
+        status: "complete",
+        message:
+          "Prototype generation failed this run — the verdict and spec stand. Run it again for another attempt.",
+      });
+    }
+
+    const heroImage = await heroPromise;
+    if (heroImage) {
+      result.heroImage = heroImage;
+      emit({
+        stage: "generate_prototype",
+        status: "progress",
+        message: "Product hero rendered by Grok Imagine.",
+        data: { heroImage },
+      });
+    }
+
+    emit({
+      stage: "draft_reply",
+      status: "start",
+      message: "Drafting the reply to the original post…",
+    });
+    try {
+      const reply = await draftReply(result.post, spec, result.validation);
+      result.reply = reply;
+      emit({
+        stage: "draft_reply",
+        status: "complete",
+        message: `Reply drafted — ${reply.text.length} characters.`,
+        data: reply,
+      });
+    } catch (err) {
+      console.error("[forge] reply drafting failed:", err);
+      emit({
+        stage: "draft_reply",
+        status: "complete",
+        message: "Reply drafting failed this run — copy the verdict instead.",
+      });
+    }
+
+    emit({
+      stage: "done",
+      status: "complete",
+      message: result.prototype
+        ? "Run complete — prototype and reply are ready."
+        : "Run complete — analysis ready; prototype generation missed this time.",
+      data: result,
+    });
+  });
+}
+
+export async function POST(request: Request): Promise<Response> {
+  let body: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = await request.json();
+    if (parsed && typeof parsed === "object") body = parsed as Record<string, unknown>;
+  } catch {
+    // fall through to validation below
+  }
+
+  if (body["replay"] === true) return replayResponse(FLOCK_REPLAY);
+
+  if (body["phase"] === "build") {
+    const result = body["result"];
+    if (!isRunResult(result)) {
+      return Response.json({ error: "Malformed build handoff." }, { status: 400 });
+    }
+    return buildResponse(result);
+  }
+
+  const url = typeof body["url"] === "string" ? body["url"].trim() : "";
+  if (!url) {
+    return Response.json({ error: "Missing `url` in request body." }, { status: 400 });
+  }
+  return analyzeResponse(url);
 }

@@ -6,6 +6,7 @@ import type {
   DemandSignal,
   ForgeEvent,
   ForgeRunResult,
+  HeroImage,
   IdeaExtraction,
   PrototypeArtifact,
   ReplyDraft,
@@ -33,6 +34,7 @@ export interface ForgeRunState {
   validation: ValidationReport | null;
   spec: BuildSpec | null;
   prototype: PrototypeArtifact | null;
+  heroImage: HeroImage | null;
   reply: ReplyDraft | null;
   result: ForgeRunResult | null;
   error: string | null;
@@ -57,6 +59,7 @@ const IDLE: ForgeRunState = {
   validation: null,
   spec: null,
   prototype: null,
+  heroImage: null,
   reply: null,
   result: null,
   error: null,
@@ -76,8 +79,26 @@ function asObject(data: unknown): Record<string, unknown> | null {
     : null;
 }
 
+/** Pulls a usable hero out of an arbitrary event payload, or null. */
+function readHero(data: unknown): HeroImage | null {
+  const obj = asObject(data);
+  const hero = obj ? asObject(obj.heroImage) : null;
+  return hero && typeof hero.dataUri === "string" && hero.dataUri
+    ? (hero as unknown as HeroImage)
+    : null;
+}
+
 function applyStageData(state: ForgeRunState, event: ForgeEvent): ForgeRunState {
-  if (event.status !== "complete" || event.data === undefined) return state;
+  if (event.data === undefined) return state;
+
+  // The hero render lands as a mid-stage progress beat on generate_prototype so
+  // it can share the stage id the prototype already owns.
+  if (event.stage === "generate_prototype" && event.status === "progress") {
+    const hero = readHero(event.data);
+    return hero ? { ...state, heroImage: hero } : state;
+  }
+
+  if (event.status !== "complete") return state;
 
   switch (event.stage) {
     case "fetch_post":
@@ -116,6 +137,7 @@ function applyStageData(state: ForgeRunState, event: ForgeEvent): ForgeRunState 
         signals: result.validation?.demand?.signals ?? state.signals,
         spec: result.spec ?? state.spec,
         prototype: result.prototype ?? state.prototype,
+        heroImage: result.heroImage ?? state.heroImage,
         reply: result.reply ?? state.reply,
       };
     }
@@ -129,6 +151,7 @@ function advanceStages(
   event: ForgeEvent,
 ): Record<RunStageId, StageState> {
   if (event.stage === "done") {
+    if (event.status !== "complete") return stages;
     const done = { ...stages };
     for (const id of STAGE_ORDER) if (done[id] === "active") done[id] = "complete";
     return done;
@@ -142,7 +165,11 @@ function advanceStages(
     const id = STAGE_ORDER[i]!;
     if (next[id] !== "complete") next[id] = "complete";
   }
-  next[event.stage] = event.status === "complete" ? "complete" : "active";
+  // A late progress beat (the hero render) must never walk a finished stage back.
+  next[event.stage] =
+    event.status === "complete" || next[event.stage] === "complete"
+      ? "complete"
+      : "active";
   return next;
 }
 
@@ -197,7 +224,7 @@ function reducer(state: ForgeRunState, action: Action): ForgeRunState {
           : withData.feed,
       };
 
-      if (event.stage === "done") {
+      if (event.stage === "done" && event.status === "complete") {
         return { ...next, phase: "result", finishedAt: Date.now() };
       }
       return next;
@@ -270,40 +297,33 @@ export function useForgeRun() {
           );
         }
 
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let sawTerminal = false;
+        const outcome = await consumeStream(response, controller, (event) => {
+          dispatch({ type: "event", event, key: nextKey() });
+        });
 
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
-          const frames = buffer.split("\n\n");
-          buffer = frames.pop() ?? "";
-
-          for (const frame of frames) {
-            const line = frame
-              .split("\n")
-              .find((l) => l.startsWith("data: "));
-            if (!line) continue;
-            const payload = line.slice(6);
-            try {
-              const event = JSON.parse(payload) as ForgeEvent;
-              if (event.stage === "done" || event.stage === "error") {
-                sawTerminal = true;
-              }
-              dispatch({ type: "event", event, key: nextKey() });
-            } catch {
-              // A malformed frame should never abort a live run.
-            }
+        if (outcome.kind === "handoff") {
+          const buildResponse = await fetch("/api/forge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phase: "build", result: outcome.result }),
+            signal: controller.signal,
+          });
+          if (!buildResponse.ok || !buildResponse.body) {
+            throw new Error(
+              `Build phase returned ${buildResponse.status} ${buildResponse.statusText}`.trim(),
+            );
           }
-        }
-
-        // A stream that closes without done/error means the connection or the
-        // server died mid-run — surface it instead of spinning forever.
-        if (!sawTerminal && !controller.signal.aborted) {
+          const built = await consumeStream(buildResponse, controller, (event) => {
+            dispatch({ type: "event", event, key: nextKey() });
+          });
+          if (built.kind === "dead" && !controller.signal.aborted) {
+            dispatch({
+              type: "fail",
+              message: "The forge lost its connection before finishing. Run it again.",
+              key: nextKey(),
+            });
+          }
+        } else if (outcome.kind === "dead" && !controller.signal.aborted) {
           dispatch({
             type: "fail",
             message: "The forge lost its connection before finishing. Run it again.",
@@ -330,4 +350,59 @@ export function useForgeRun() {
   }, []);
 
   return { state, start, reset };
+}
+
+type StreamOutcome =
+  | { kind: "complete" }
+  | { kind: "handoff"; result: ForgeRunResult }
+  | { kind: "dead" };
+
+/**
+ * Reads one SSE response to its end. Returns "handoff" when the server ends
+ * the phase with a done/progress event (build phase must be chained),
+ * "complete" on a terminal done/error, and "dead" when the stream closes
+ * without either — a killed function or dropped connection.
+ */
+async function consumeStream(
+  response: Response,
+  controller: AbortController,
+  onEvent: (event: ForgeEvent) => void,
+): Promise<StreamOutcome> {
+  if (!response.body) return { kind: "dead" };
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let handoff: ForgeRunResult | null = null;
+  let sawTerminal = false;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const frames = buffer.split("\n\n");
+    buffer = frames.pop() ?? "";
+
+    for (const frame of frames) {
+      const line = frame.split("\n").find((l) => l.startsWith("data: "));
+      if (!line) continue;
+      const payload = line.slice(6);
+      try {
+        const event = JSON.parse(payload) as ForgeEvent;
+        if (event.stage === "error") sawTerminal = true;
+        if (event.stage === "done") {
+          if (event.status === "complete") sawTerminal = true;
+          else handoff = (event.data ?? null) as ForgeRunResult | null;
+        }
+        onEvent(event);
+      } catch {
+        // A malformed frame should never abort a live run.
+      }
+    }
+    if (controller.signal.aborted) break;
+  }
+
+  if (sawTerminal) return { kind: "complete" };
+  if (handoff) return { kind: "handoff", result: handoff };
+  return { kind: "dead" };
 }

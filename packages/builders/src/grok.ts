@@ -54,7 +54,7 @@ export async function grokChat(
   messages: ChatMessage[],
   options: ChatOptions,
 ): Promise<string> {
-  const { maxTokens, temperature, json = false, timeoutMs = 75_000 } = options;
+  const { maxTokens, temperature, json = false, timeoutMs = 240_000 } = options;
 
   const body: Record<string, unknown> = {
     model: MODEL,

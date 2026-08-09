@@ -26,7 +26,8 @@ export function ResultView({
   state: ForgeRunState;
   onReset: () => void;
 }) {
-  const { validation, spec, prototype, reply, post, extraction, error } = state;
+  const { validation, spec, prototype, reply, post, extraction, heroImage, error } =
+    state;
 
   if (error && !validation) {
     return (
@@ -114,6 +115,18 @@ export function ResultView({
               </p>
             ) : null}
           </div>
+          {heroImage ? (
+            <div className="hidden shrink-0 sm:ml-auto sm:block">
+              {/* data: URI — next/image would only add a loader round-trip. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={heroImage.dataUri}
+                alt={spec?.name ?? extraction?.idea ?? "Product hero"}
+                className="max-h-[140px] w-auto max-w-[240px] rounded-[12px] object-cover"
+                style={{ border: "1px solid var(--seam)" }}
+              />
+            </div>
+          ) : null}
         </div>
       </section>
 

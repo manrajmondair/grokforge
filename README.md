@@ -1,48 +1,125 @@
 # Grok Forge
 
-Every idea on X, stress-tested and built.
+Paste a "someone should build this" post from X. Get back a verdict backed by
+live demand evidence, and a working prototype of the idea — in about ninety
+seconds.
 
-Paste an X post ("someone should build…") and Forge fetches it, extracts the
-idea, mines X for demand evidence, has Grok validate it (verdict, score,
-risks, MVP cut), then generates a working single-file prototype and drafts a
-reply to the original post — live, end to end.
+Live: **https://grok-forge-omega.vercel.app**
 
-## Stack
+## The problem
 
-- Next.js 15 (App Router) + Tailwind — `apps/web`
-- Grok (`grok-4.20`) via the xAI API — idea extraction, validation, spec, codegen
-- X API v2 — post lookup + recent search for demand signals
-- pnpm workspace
+X is where product demand is expressed first. Thousands of times a day someone
+posts a real, specific, unmet need — and it dies in the replies.
 
-## Layout
+It dies because validating an idea is slow. Finding out whether other people
+actually want the thing, whether it can be built, and what the narrowest useful
+version looks like is a week of work before a line of code exists. Nobody does
+that week of work for a stranger's post. So the demand stays visible and
+unserved, permanently.
+
+Grok Forge compresses that week into one streamed run, and ends it where the
+demand started: a reply to the person who asked.
+
+## How it works
+
+One URL in. Seven stages stream out over SSE, each one emitting start /
+progress / complete events into a live console.
 
 ```
-apps/web                   UI + SSE API route
-packages/artifact-schema   shared contract (frozen)
-packages/x                 X API client + demo fallbacks
-packages/orchestrator      Grok pipeline -> ValidationReport + BuildSpec
-packages/builders          BuildSpec -> HTML prototype + reply draft
+  X post URL
+      │
+ 01   fetch post           X API v2 lookup — text, author, likes, replies,
+      │                    reposts, impressions. Real numbers, not scraped.
+      ▼
+ 02   extract idea         Grok reduces the post to a problem, a target user,
+      │                    a category — and writes 2-4 X search queries of its
+      │                    own to go hunt for evidence.
+      ▼
+ 03   search demand        Those queries run against X recent search. Up to 18
+      │                    deduped candidates come back; Grok then throws out
+      │                    everything that isn't genuine evidence and keeps at
+      │                    most 8, each with a one-line reason it counts.
+      ▼
+ 04   validate             Grok scores demand and feasibility, names concrete
+      │                    failure modes, and calls a verdict.
+      │
+      ├──── skip ────────► run ends. No spec. No prototype. No reply.
+      │
+      ▼ build / risky
+ 05   build spec           The narrowest version worth shipping first: name,
+      │                    tagline, 3-6 core features, exact UI behavior,
+      │                    realistic sample data, visual direction.
+      ▼
+ 06   generate prototype   One self-contained HTML file — inline CSS and JS,
+      │                    zero network requests, rendered in a sandboxed
+      │                    iframe. Controls actually work; nothing is a mock.
+      ▼
+ 07   draft reply          ≤280 characters back to the original poster, landing
+                           the verdict honestly. Risky means it names the risk.
 ```
 
-## Run
+The skip branch is the load-bearing part. Most ideas should not be built, and a
+system that builds whatever you paste into it has told you nothing. Grok Forge
+is allowed to refuse.
+
+## The xAI stack
+
+| Surface | What it does here |
+| --- | --- |
+| **Grok 4.20** (`/v1/chat/completions`) | Every reasoning step: idea extraction, demand-signal filtering, the validation verdict, the build spec, prototype codegen, and the reply draft. Six distinct prompt contracts, all JSON-constrained except codegen. |
+| **X API v2** | Post lookup for the source post, and recent search for demand evidence. This is the difference between an opinion and a finding — the verdict is grounded in other real people asking for the same thing this month. |
+| **Grok Imagine** (`/v1/images/generations`) | The product hero shot for the forged concept. The hosted URL is temporary, so the bytes are downloaded and inlined as a `data:` URI — the artifact never depends on a link that expires. |
+
+## Architecture
+
+pnpm workspace. The contract package is frozen and everything else imports it,
+so the orchestrator, the builders, and the UI can be built in parallel without
+touching each other.
+
+```
+apps/web                        Next.js 15 App Router + Tailwind
+  app/api/forge/route.ts        SSE endpoint — streams the run, owns the
+                                prototype and reply stages, degrades gracefully
+  components/Intake.tsx         URL input + curated live specimens
+  components/ForgeConsole.tsx   stage rail + live activity feed
+  components/ResultView.tsx     verdict, meters, risks, prototype, reply
+  lib/replay-flock.ts           captured production run, for offline replay
+
+packages/artifact-schema        the frozen contract — XPost, ForgeEvent,
+                                ValidationReport, BuildSpec, ForgeRunResult
+packages/x                      X API v2 client: URL parsing, lookup, recent
+                                search, dedupe, caching, rate-limit handling
+packages/orchestrator           the Grok pipeline: extract → search → filter
+                                → validate → spec, with output normalization
+packages/builders               spec → single-file HTML prototype, and the
+                                reply draft; strips any external request the
+                                model tries to sneak into the artifact
+```
+
+Failure is contained per stage. A dead search query logs a line and the run
+continues with the evidence it has. A failed codegen call keeps the verdict and
+spec intact and says so. Nothing takes the run down silently.
+
+## Run it
 
 ```bash
 pnpm install
-cp .env.example apps/web/.env   # fill in real values
-pnpm dev                        # http://localhost:3000
+pnpm dev            # http://localhost:3000
 ```
 
 `apps/web/.env`:
 
 ```
-XAI_API_KEY=...
-X_BEARER_TOKEN=...
+XAI_API_KEY=
+X_BEARER_TOKEN=
 ```
+
+Both are read through `process.env` only and never committed.
 
 ## Team
 
 | Member | Branch | Area |
 | --- | --- | --- |
-| Manraj | `manraj` | product / web / X |
+| Manraj | `manraj` | product, web, X integration |
+| Long | `long` | execution, builders |
 | Adarsh | `adarsh` | orchestrator |
-| Long | `long` | execution / builders |
