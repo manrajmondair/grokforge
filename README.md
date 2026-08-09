@@ -163,11 +163,3 @@ never a value.
 CI runs on every push and pull request: typecheck each package against its own
 tsconfig, then the tests, then a production build with placeholder secrets. No
 badge — read the workflow, not a picture of it.
-
-## Team
-
-| Member | Branch | Area |
-| --- | --- | --- |
-| Manraj | `manraj` | product, web, X integration |
-| Long | `long` | execution, builders |
-| Adarsh | `adarsh` | orchestrator |
