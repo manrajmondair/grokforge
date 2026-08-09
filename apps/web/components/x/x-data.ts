@@ -19,6 +19,7 @@ import { toFilename } from "@forge/builders/src/html";
 // Type-only: the 2MB capture archive must never enter the client graph. The
 // server component at /x reads it and hands down the light index below.
 import type { FoundryEntry } from "@/lib/foundry";
+import { stripScores } from "@/lib/scrub-scores";
 import { DEMO_POSTS } from "@/components/demo-posts";
 import type { ForgeRunState } from "@/components/useForgeRun";
 
@@ -129,7 +130,7 @@ export function toCaptureIndex(entries: readonly FoundryEntry[]): CaptureLite[] 
     score: entry.score,
     name: entry.name,
     tagline: entry.tagline,
-    replyText: entry.replyText ?? "",
+    replyText: stripScores(entry.replyText ?? ""),
     hasPrototype: Boolean(entry.prototypeHtml),
   }));
 }
@@ -151,7 +152,7 @@ export const GROKFORGE = {
 
 function fromCapture(capture: CaptureLite, post: XPost): ForgeReply {
   return {
-    replyText: capture.replyText,
+    replyText: stripScores(capture.replyText),
     verdict: capture.verdict,
     score: capture.score,
     name: capture.name,
@@ -200,7 +201,7 @@ export function fromRunState(
   const name = state.spec?.name ?? "Prototype";
   const version = lineage?.version ?? 1;
   return {
-    replyText: state.reply?.text ?? validation.mvpRecommendation ?? "",
+    replyText: stripScores(state.reply?.text ?? validation.mvpRecommendation ?? ""),
     verdict: validation.verdict,
     score: validation.score,
     name,

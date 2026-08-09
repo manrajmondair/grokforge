@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { BuildGraphSection } from "@/components/BuildGraph";
 import { loadRun } from "@/lib/runstore";
+import { stripScores } from "@/lib/scrub-scores";
 import { RunFilm } from "../RunFilm";
 import { RunPrototype } from "../RunPrototype";
 import {
@@ -52,6 +53,10 @@ export default async function RunPage({
   const { post, extraction, validation, spec, prototype, reply, heroImage, media } = run;
   const accent = VERDICT_COLOR[validation.verdict];
   const skipped = validation.verdict === "skip";
+  // Runs stored before scores left the product still carry one in their reply.
+  // The character count is taken from the scrubbed text on purpose: it labels
+  // what the panel is showing, not what a months-old blob happens to hold.
+  const replyText = reply?.text ? stripScores(reply.text) : "";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 pb-28 pt-24">
@@ -187,19 +192,19 @@ export default async function RunPage({
       </section>
 
       {/* ---- reply ---- */}
-      {reply?.text ? (
+      {replyText ? (
         <section className="mt-16">
           <SectionHeading code="07">The Reply It Shipped Back</SectionHeading>
           <div className="panel mt-4 max-w-2xl p-6">
             <p className="whitespace-pre-line text-[15px] leading-relaxed">
-              {reply.text}
+              {replyText}
             </p>
             <div className="rule my-5" />
             <span
               className="mono text-[10px] uppercase tracking-[0.08em]"
               style={{ color: "var(--ink-whisper)" }}
             >
-              {Array.from(reply.text).length} / 280
+              {Array.from(replyText).length} / 280
             </span>
           </div>
         </section>

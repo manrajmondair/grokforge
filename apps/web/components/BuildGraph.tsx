@@ -23,6 +23,8 @@ import type {
   XPost,
 } from "@forge/artifact-schema";
 
+import { stripScores } from "@/lib/scrub-scores";
+
 /**
  * Everything the graph can read. Deliberately all-optional so a finished
  * `ForgeRunResult`, a live `ForgeRunState` mid-run, and a run loaded from the
@@ -226,7 +228,7 @@ function buildNodes(result: BuildGraphResult): GraphNode[] {
     validation?.demand?.signals?.length ?? result.signals?.length ?? 0;
   const risks = validation?.risks?.length ?? 0;
   const features = spec?.coreFeatures?.length ?? 0;
-  const replyText = reply?.text ? clean(reply.text) : "";
+  const replyText = reply?.text ? clean(stripScores(reply.text)) : "";
   const replyChars = replyText ? Array.from(replyText).length : 0;
   const protoSize = prototype?.html ? byteLabel(utf8Bytes(prototype.html)) : "";
   const heroSize = heroImage?.dataUri ? byteLabel(dataUriBytes(heroImage.dataUri)) : "";
