@@ -56,8 +56,8 @@ export function ResultView({
 
   if (error && !validation) {
     return (
-      <div className="xai-grid mx-auto w-full max-w-2xl px-6 pb-24 pt-24">
-        <div className="panel-xai anim-rise p-8" style={{ borderColor: "rgba(255,59,59,0.2)" }}>
+      <div className="mx-auto w-full max-w-2xl px-6 pb-24 pt-24">
+        <div className="panel anim-rise p-8" style={{ borderColor: "rgba(255,59,59,0.2)" }}>
           <span className="label" style={{ color: "var(--abort)" }}>
             Run Aborted
           </span>
@@ -65,7 +65,7 @@ export function ResultView({
           <button
             type="button"
             onClick={onReset}
-            className="xai-btn-primary mt-8 inline-flex h-9 items-center px-5 text-[13px]"
+            className="inline-flex items-center rounded-full font-medium transition-opacity duration-150 hover:opacity-85 mt-8 inline-flex h-9 items-center px-5 text-[13px]"
           >
             Start over
           </button>
@@ -80,7 +80,7 @@ export function ResultView({
   const skipped = validation.verdict === "skip";
 
   return (
-    <div className="xai-grid xai-radial mx-auto w-full max-w-6xl px-6 pb-28 pt-24">
+    <div className="mx-auto w-full max-w-6xl px-6 pb-28 pt-24">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span
@@ -94,7 +94,7 @@ export function ResultView({
             <button
               type="button"
               onClick={copyShareLink}
-              className="xai-btn-secondary inline-flex h-9 items-center px-4 text-[13px]"
+              className="rounded-full border font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]" style={{ borderColor: "var(--line)", color: "var(--ink)" }} inline-flex h-9 items-center px-4 text-[13px]"
             >
               {copied ? "Copied" : "Copy share link"}
             </button>
@@ -102,7 +102,7 @@ export function ResultView({
           <button
             type="button"
             onClick={onReset}
-            className="xai-btn-primary inline-flex h-9 items-center px-5 text-[13px]"
+            className="inline-flex items-center rounded-full font-medium transition-opacity duration-150 hover:opacity-85 inline-flex h-9 items-center px-5 text-[13px]"
           >
             Forge another
           </button>
@@ -110,7 +110,7 @@ export function ResultView({
       </div>
 
       {/* ---- verdict banner ---- */}
-      <section className="anim-rise panel-xai mt-8 overflow-hidden anim-glow">
+      <section className="anim-rise panel mt-8 overflow-hidden">
         <div className="h-[3px] w-full" style={{ background: accent }} />
         <div className="flex flex-wrap items-center gap-10 p-8">
           <ScoreDial score={validation.score} color={accent} size={140} />
@@ -150,7 +150,7 @@ export function ResultView({
                 src={heroImage.dataUri}
                 alt={spec?.name ?? extraction?.idea ?? "Product hero"}
                 className="max-h-[140px] w-auto max-w-[240px] rounded-[12px] object-cover"
-                style={{ border: "1px solid rgba(255,107,53,0.15)" }}
+                style={{ border: "1px solid var(--seam)" }}
               />
             </div>
           ) : null}
@@ -192,8 +192,8 @@ export function ResultView({
       <section className="mt-16 grid gap-10 lg:grid-cols-2">
         <div>
           <SectionHeading code="04">Demand</SectionHeading>
-          <div className="panel-xai mt-4 p-6">
-            <MeterRow label="Demand Score" value={validation.demand.score} color="var(--xai-orange)" />
+          <div className="panel mt-4 p-6">
+            <MeterRow label="Demand Score" value={validation.demand.score} color="var(--signal)" />
             <p className="mt-5 text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.demand.summary}
             </p>
@@ -201,8 +201,8 @@ export function ResultView({
         </div>
         <div>
           <SectionHeading code="04">Feasibility</SectionHeading>
-          <div className="panel-xai mt-4 p-6">
-            <MeterRow label="Feasibility Score" value={validation.feasibility.score} color="var(--xai-blue)" />
+          <div className="panel mt-4 p-6">
+            <MeterRow label="Feasibility Score" value={validation.feasibility.score} color="var(--signal)" />
             <p className="mt-5 text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {validation.feasibility.summary}
             </p>
@@ -211,7 +211,7 @@ export function ResultView({
               <span
                 className="font-bold"
                 style={{
-                  color: validation.feasibility.weekendBuildable ? "var(--go)" : "var(--xai-orange)",
+                  color: validation.feasibility.weekendBuildable ? "var(--go)" : "var(--hold)",
                 }}
               >
                 {validation.feasibility.weekendBuildable ? "Yes" : "No"}
@@ -256,7 +256,7 @@ export function ResultView({
 
         <div>
           <SectionHeading>Build This First</SectionHeading>
-          <div className="panel-xai mt-4 p-6">
+          <div className="panel mt-4 p-6">
             <p className="text-[15px] leading-relaxed">{validation.mvpRecommendation}</p>
             {spec?.coreFeatures?.length ? (
               <>
@@ -269,7 +269,7 @@ export function ResultView({
                       className="flex gap-3 text-[14px] leading-relaxed"
                       style={{ color: "var(--ink-dim)" }}
                     >
-                      <span className="shrink-0" style={{ color: "var(--xai-orange)" }}>—</span>
+                      <span className="shrink-0" style={{ color: "var(--ink-dim)" }}>—</span>
                       {f}
                     </li>
                   ))}

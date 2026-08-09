@@ -6,7 +6,7 @@ import { withPrototypeRuntime } from "@/lib/proto-runtime";
 
 const VERDICT_DOT: Record<FoundryEntry["verdict"], string> = {
   build: "var(--go)",
-  risky: "var(--xai-orange)",
+  risky: "var(--hold)",
   skip: "var(--abort)",
 };
 
@@ -40,7 +40,7 @@ function EntryBody({ entry }: { entry: FoundryEntry }) {
           src={entry.heroDataUri}
           alt={entry.name}
           className="mb-4 h-28 w-full rounded-[12px] object-cover"
-          style={{ border: "1px solid rgba(255,107,53,0.1)" }}
+          style={{ border: "1px solid var(--seam)" }}
         />
       ) : null}
       <div className="flex items-start justify-between gap-4">
@@ -67,7 +67,7 @@ function EntryBody({ entry }: { entry: FoundryEntry }) {
         </span>
         <span
           className="mono shrink-0 text-[11px] font-bold"
-          style={{ color: "var(--xai-orange)" }}
+          style={{ color: "var(--ink-dim)" }}
         >
           {Math.max(0, Math.min(100, Math.round(entry.score)))}/100
         </span>
@@ -100,7 +100,7 @@ export function FoundryArchive() {
 
   return (
     <section className="anim-rise mt-24" style={{ animationDelay: "180ms" }}>
-      <div className="xai-divider" />
+      <div className="h-px w-full" style={{ background: "var(--seam)" }} />
       <div className="mt-10 flex items-center gap-3">
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--xai-orange)" }} />
         <span className="label">From the Foundry</span>
@@ -113,7 +113,7 @@ export function FoundryArchive() {
               key={entry.slug}
               type="button"
               onClick={() => setOpen(entry)}
-              className="panel-xai p-5 text-left transition-all duration-200 hover:border-[color:rgba(255,107,53,0.2)] hover:shadow-[0_0_30px_rgba(255,107,53,0.05)]"
+              className="panel p-5 text-left transition-all duration-200 hover:bg-[color:var(--panel-lit)] "
             >
               <EntryBody entry={entry} />
             </button>
@@ -143,11 +143,11 @@ export function FoundryArchive() {
         >
           <div
             onClick={(event) => event.stopPropagation()}
-            className="panel-xai flex h-[80vh] w-full max-w-5xl flex-col overflow-hidden"
+            className="panel flex h-[80vh] w-full max-w-5xl flex-col overflow-hidden"
           >
             <div
               className="flex shrink-0 items-center justify-between gap-4 px-5 py-3.5"
-              style={{ borderBottom: "1px solid rgba(255,107,53,0.1)" }}
+              style={{ borderBottom: "1px solid var(--seam)" }}
             >
               <div className="min-w-0">
                 <span className="display block truncate text-[17px]" style={{ color: "var(--ink)" }}>
@@ -160,7 +160,7 @@ export function FoundryArchive() {
               <button
                 type="button"
                 onClick={close}
-                className="xai-btn-secondary inline-flex h-9 shrink-0 items-center px-4 text-[13px]"
+                className="rounded-full border font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]" style={{ borderColor: "var(--line)", color: "var(--ink)" }} inline-flex h-9 shrink-0 items-center px-4 text-[13px]"
               >
                 Close
               </button>

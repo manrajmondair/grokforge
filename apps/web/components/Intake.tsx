@@ -46,34 +46,20 @@ export function Intake({ onSubmit }: IntakeProps) {
     <>
       {/* ---- nav ---- */}
       <nav
-        className="fixed inset-x-0 top-0 z-40 h-16 backdrop-blur-xl"
-        style={{
-          background: "rgba(0,0,0,0.82)",
-          borderBottom: "1px solid rgba(255, 107, 53, 0.06)",
-        }}
+        className="fixed inset-x-0 top-0 z-40 h-16 backdrop-blur-md"
+        style={{ background: "rgba(0,0,0,0.75)" }}
       >
         <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between px-6">
-          <div className="flex items-center gap-3">
-            {/* xAI anvil mark */}
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg"
-              style={{ background: "var(--xai-orange)" }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#000">
-                <path d="M1.7 8L6.4 5.8H20.3A1 1 0 0 1 21.3 6.8V9.1A1 1 0 0 1 20.3 10.1H15.6L13.8 14.5H17.6A1 1 0 0 1 18.6 15.5V18.1A1 1 0 0 1 17.6 19.1H6.4A1 1 0 0 1 5.4 18.1V15.5A1 1 0 0 1 6.4 14.5H10.2L8.4 10.1H6.4Z" />
-              </svg>
-            </div>
-            <span className="display text-[18px]" style={{ color: "var(--ink)" }}>
-              Grok Forge
-            </span>
-          </div>
+          <span className="display text-[19px]" style={{ color: "var(--ink)" }}>
+            Grok Forge
+          </span>
 
           <div className="hidden items-center sm:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link}
                 href="#"
-                className="flex h-8 items-center px-3 text-[12px] font-medium uppercase tracking-[0.08em] transition-colors duration-150 hover:text-[color:var(--xai-orange)]"
+                className="flex h-8 items-center px-3 text-[14px] font-medium transition-colors duration-150 hover:text-[color:var(--ink)]"
                 style={{ color: "var(--ink-dim)" }}
               >
                 {link}
@@ -81,7 +67,7 @@ export function Intake({ onSubmit }: IntakeProps) {
             ))}
             <a
               href="/x"
-              className="flex h-8 items-center px-3 text-[12px] font-medium uppercase tracking-[0.08em] transition-colors duration-150 hover:text-[color:var(--xai-orange)]"
+              className="flex h-8 items-center px-3 text-[14px] font-medium transition-colors duration-150 hover:text-[color:var(--ink)]"
               style={{ color: "var(--ink-dim)" }}
             >
               Inside X
@@ -89,51 +75,67 @@ export function Intake({ onSubmit }: IntakeProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <a href="#" className="xai-btn-secondary flex h-9 items-center px-4 text-[13px]">
+            <a
+              href="#"
+              className="flex h-9 items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]"
+              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            >
               Contact
             </a>
-            <button
-              type="button"
-              onClick={jumpToInput}
-              className="xai-btn-primary flex h-9 items-center px-5 text-[13px]"
-            >
-              Try Forge
-            </button>
+
+            <div className="flex items-center gap-px">
+              <button
+                type="button"
+                onClick={jumpToInput}
+                className="flex h-9 items-center rounded-l-full px-4 text-[14px] font-medium transition-opacity duration-150 hover:opacity-85"
+                style={{ background: "var(--ink)", color: "#000" }}
+              >
+                Try Forge
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={jumpToInput}
+                className="flex h-9 items-center rounded-r-full px-2 transition-opacity duration-150 hover:opacity-85"
+                style={{ background: "var(--ink)", color: "#000" }}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                  <path d="M3 4.75 6 7.75 9 4.75" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </nav>
 
-      <div className="xai-grid xai-radial mx-auto w-full max-w-6xl px-6 pb-24 pt-16">
+      <div className="mx-auto w-full max-w-6xl px-6 pb-24 pt-16">
         {/* ---- hero ---- */}
-        <header className="anim-rise mx-auto max-w-3xl pt-28 text-center sm:pt-36">
-          <div className="flex items-center justify-center gap-3">
-            <div className="xai-chip flex items-center gap-2">
-              <span
-                className="h-1.5 w-1.5 rounded-full anim-pulse"
-                style={{ background: "var(--xai-orange)" }}
-              />
-              GROK FORGE
-            </div>
+        <header className="anim-rise mx-auto max-w-3xl pt-24 text-center sm:pt-32">
+          <div
+            className="flex items-center justify-center gap-2 text-[14px] font-medium"
+            style={{ color: "var(--ink-faint)" }}
+          >
             <span
-              className="mono rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.06em]"
-              style={{
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid var(--seam)",
-                color: "var(--ink-dim)",
-              }}
-            >
-              SpaceXAI Hackathon
-            </span>
+              className="inline-block h-1.5 w-1.5 rounded-full"
+              style={{ background: "var(--xai-orange)" }}
+            />
+            <span>Grok Forge</span>
+            <span aria-hidden>·</span>
+            <span>SpaceXAI Hackathon</span>
           </div>
 
-          <h1 className="display mt-8 text-[clamp(2.8rem,7vw,4.5rem)] leading-[0.95]">
-            <span className="xai-text-gradient">The build layer</span>
+          <h1
+            className="display mt-6 text-[clamp(2.6rem,6vw,3.75rem)] leading-[1.0]"
+            style={{ color: "var(--ink)" }}
+          >
+            Every idea on X,
             <br />
-            <span style={{ color: "var(--ink)" }}>for X.</span>
+            stress-tested.
           </h1>
 
           <p
-            className="mx-auto mt-8 max-w-xl text-[17px] leading-relaxed sm:text-[19px]"
+            className="mx-auto mt-7 max-w-xl text-[17px] leading-relaxed sm:text-[19px]"
             style={{ color: "var(--ink-dim)" }}
           >
             Paste a &ldquo;someone should build&rdquo; post. Grok extracts the
@@ -144,11 +146,8 @@ export function Intake({ onSubmit }: IntakeProps) {
           {/* ---- input ---- */}
           <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-xl">
             <div
-              className="flex items-center gap-2 rounded-full p-1.5 pl-5 transition-all duration-200 focus-within:shadow-[0_0_30px_rgba(255,107,53,0.1)]"
-              style={{
-                background: "var(--panel)",
-                border: "1px solid rgba(255, 107, 53, 0.1)",
-              }}
+              className="flex items-center gap-2 rounded-full border p-1.5 pl-5 transition-colors focus-within:border-[color:var(--seam-lit)]"
+              style={{ background: "var(--panel)", borderColor: "var(--seam)" }}
             >
               <input
                 id="post-url"
@@ -159,47 +158,25 @@ export function Intake({ onSubmit }: IntakeProps) {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://x.com/username/status/…"
-                className="mono min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-[color:var(--ink-whisper)]"
+                className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-[color:var(--ink-faint)]"
                 style={{ color: "var(--ink)" }}
               />
               <button
                 type="submit"
                 disabled={!url.trim()}
-                className="xai-btn-primary inline-flex h-10 shrink-0 items-center px-5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-30"
+                className="inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-medium transition-opacity duration-150 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+                style={{ background: "var(--ink)", color: "#000" }}
               >
-                Forge it →
+                Forge it
               </button>
             </div>
           </form>
-
-          {/* stack badges */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-            {["Grok 4.20", "X Search", "Grok Imagine", "Code Execution"].map((cap) => (
-              <span
-                key={cap}
-                className="mono rounded-full px-3 py-1.5 text-[10px] uppercase tracking-[0.08em]"
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid var(--seam)",
-                  color: "var(--ink-whisper)",
-                }}
-              >
-                {cap}
-              </span>
-            ))}
-          </div>
         </header>
 
         {/* ---- specimens ---- */}
-        <section className="anim-rise mt-28" style={{ animationDelay: "120ms" }}>
-          <div className="xai-divider" />
-          <div className="mt-10 flex items-center gap-3">
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: "var(--xai-orange)" }}
-            />
-            <span className="label">Live Specimens</span>
-          </div>
+        <section className="anim-rise mt-24" style={{ animationDelay: "120ms" }}>
+          <div className="h-px w-full" style={{ background: "var(--seam)" }} />
+          <p className="label mt-10">Or run a live specimen</p>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {DEMO_POSTS.map((post) => (
@@ -207,32 +184,33 @@ export function Intake({ onSubmit }: IntakeProps) {
                 key={post.id}
                 type="button"
                 onClick={(e) => pick(post, e.shiftKey)}
-                className="panel-xai p-5 text-left transition-all duration-200 hover:border-[color:rgba(255,107,53,0.2)] hover:shadow-[0_0_30px_rgba(255,107,53,0.05)]"
+                className="panel p-5 text-left transition-colors duration-150 hover:bg-[color:var(--panel-lit)]"
+                style={{ borderColor: "var(--seam)" }}
               >
                 <div className="flex items-start gap-3">
                   <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
                     style={{
-                      background: "var(--xai-orange-wash)",
-                      border: "1px solid rgba(255,107,53,0.15)",
-                      color: "var(--xai-orange)",
+                      background: "var(--panel)",
+                      border: "1px solid var(--seam)",
+                      color: "var(--ink-dim)",
                     }}
                   >
                     {initialsOf(post.authorName)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="truncate text-[14px] font-semibold" style={{ color: "var(--ink)" }}>
+                      <span className="truncate text-[14px] font-medium" style={{ color: "var(--ink)" }}>
                         {post.authorName}
                       </span>
-                      <span className="truncate text-[13px]" style={{ color: "var(--ink-dim)" }}>
+                      <span className="truncate text-[13px]" style={{ color: "var(--ink-faint)" }}>
                         @{post.authorUsername}
                       </span>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed" style={{ color: "var(--ink-dim)" }}>
+                    <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed" style={{ color: "var(--ink)" }}>
                       {post.text}
                     </p>
-                    <div className="mono mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--ink-whisper)" }}>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]" style={{ color: "var(--ink-faint)" }}>
                       <span>{compactNumber(post.metrics.likes)} likes</span>
                       <span>{compactNumber(post.metrics.replies)} replies</span>
                       <span>{compactNumber(post.metrics.reposts)} reposts</span>

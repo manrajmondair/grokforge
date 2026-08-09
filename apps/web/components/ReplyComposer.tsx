@@ -31,8 +31,8 @@ export function ReplyComposer({
   const ringColor = over
     ? "var(--abort)"
     : remaining <= 20
-      ? "var(--xai-orange)"
-      : "var(--xai-orange-dim)";
+      ? "var(--hold)"
+      : "var(--ink-faint)";
 
   async function copy() {
     try {
@@ -44,23 +44,23 @@ export function ReplyComposer({
   }
 
   return (
-    <div className="panel-xai p-5">
+    <div className="panel p-5">
       {post ? (
         <div className="flex gap-3 pb-4">
           <div className="flex flex-col items-center">
             <span
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
               style={{
-                background: "var(--xai-orange-wash)",
-                border: "1px solid rgba(255,107,53,0.15)",
-                color: "var(--xai-orange)",
+                background: "var(--panel)",
+                border: "1px solid var(--seam)",
+                color: "var(--ink-dim)",
               }}
             >
               {initialsOf(post.authorName)}
             </span>
             <span
               className="mt-2 w-px flex-1"
-              style={{ background: "rgba(255,107,53,0.15)" }}
+              style={{ background: "var(--seam)" }}
             />
           </div>
           <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ export function ReplyComposer({
       <div className="flex gap-3">
         <span
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-          style={{ background: "var(--xai-orange)", color: "#000" }}
+          style={{ background: "var(--ink)", color: "#000" }}
         >
           GF
         </span>
@@ -105,7 +105,7 @@ export function ReplyComposer({
 
       <div
         className="mt-4 flex items-center justify-between gap-4 pt-4"
-        style={{ borderTop: "1px solid rgba(255,107,53,0.1)" }}
+        style={{ borderTop: "1px solid var(--seam)" }}
       >
         <div className="flex items-center gap-3">
           <svg width="26" height="26" viewBox="0 0 26 26" className="-rotate-90">
@@ -132,7 +132,7 @@ export function ReplyComposer({
         <button
           type="button"
           onClick={copy}
-          className="xai-btn-primary inline-flex h-9 shrink-0 items-center px-4 text-[13px] disabled:opacity-30"
+          className="inline-flex items-center rounded-full font-medium transition-opacity duration-150 hover:opacity-85 inline-flex h-9 shrink-0 items-center px-4 text-[13px] disabled:opacity-30"
           disabled={text.trim().length === 0}
         >
           {copied ? "Copied" : "Copy reply"}

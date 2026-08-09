@@ -31,12 +31,12 @@ export function RunningView({ state }: { state: ForgeRunState }) {
   const { validation } = state;
 
   return (
-    <div className="xai-grid xai-radial mx-auto w-full max-w-6xl px-6 pb-24 pt-24">
+    <div className="mx-auto w-full max-w-6xl px-6 pb-24 pt-24">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span
             className="anim-pulse inline-block h-2.5 w-2.5 rounded-full"
-            style={{ background: "var(--xai-orange)" }}
+            style={{ background: "var(--ink)" }}
           />
           <span className="label">Forge Running</span>
         </div>
@@ -58,7 +58,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
               const isActive = s === "active";
               const isDone = s === "complete";
               const rule = isActive
-                ? "var(--xai-orange)"
+                ? "var(--ink)"
                 : isDone
                   ? "var(--seam-lit)"
                   : "var(--seam)";
@@ -68,7 +68,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                     className="absolute bottom-0 left-0 top-0 w-[2px] rounded-full"
                     style={{
                       background: rule,
-                      boxShadow: isActive ? "0 0 8px var(--xai-orange-glow)" : "none",
+                      boxShadow: "none",
                     }}
                   />
 
@@ -77,7 +77,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                       <span
                         className="mono text-[10px] font-bold uppercase tracking-[0.08em]"
                         style={{
-                          color: isActive ? "var(--xai-orange)" : "var(--ink-whisper)",
+                          color: isActive ? "var(--ink)" : "var(--ink-whisper)",
                         }}
                       >
                         {stage.code}
@@ -125,7 +125,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
           {state.post ? (
             <section className="anim-rise">
               <SectionHeading code="01">Source post</SectionHeading>
-              <div className="panel-xai mt-4 p-5">
+              <div className="panel mt-4 p-5">
                 <PostCard post={state.post} />
               </div>
             </section>
@@ -134,7 +134,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
           {state.extraction ? (
             <section className="anim-rise">
               <SectionHeading code="02">Extracted idea</SectionHeading>
-              <div className="panel-xai mt-4 p-5">
+              <div className="panel mt-4 p-5">
                 <p className="text-balance text-[20px] font-bold leading-snug tracking-[-0.02em]">
                   {state.extraction.idea}
                 </p>
@@ -156,7 +156,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                 {state.extraction.searchQueries?.length ? (
                   <div className="mt-5 flex flex-wrap gap-2">
                     {state.extraction.searchQueries.map((q) => (
-                      <span key={q} className="xai-chip">
+                      <span key={q} className="mono rounded-full px-3 py-1 text-[12px]" style={{ background: "var(--seam)", color: "var(--ink-dim)" }}>
                         {q}
                       </span>
                     ))}
@@ -182,7 +182,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
           {validation ? (
             <section className="anim-rise">
               <SectionHeading code="04">Validation</SectionHeading>
-              <div className="panel-xai mt-4 flex flex-wrap items-center gap-8 p-6">
+              <div className="panel mt-4 flex flex-wrap items-center gap-8 p-6">
                 <ScoreDial
                   score={validation.score}
                   color={VERDICT_COLOR[validation.verdict]}
@@ -190,8 +190,8 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                   caption={VERDICT_LABEL[validation.verdict]}
                 />
                 <div className="min-w-[220px] flex-1 space-y-5">
-                  <MeterRow label="Demand" value={validation.demand.score} color="var(--xai-orange)" />
-                  <MeterRow label="Feasibility" value={validation.feasibility.score} color="var(--xai-blue)" />
+                  <MeterRow label="Demand" value={validation.demand.score} color="var(--signal)" />
+                  <MeterRow label="Feasibility" value={validation.feasibility.score} color="var(--signal)" />
                 </div>
               </div>
             </section>
@@ -206,7 +206,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
             >
               {state.feed.length === 0 ? (
                 <p className="mono text-[12px]" style={{ color: "var(--ink-dim)" }}>
-                  Awaiting first telemetry<span className="anim-blink" style={{ color: "var(--xai-orange)" }}>_</span>
+                  Awaiting first telemetry<span className="anim-blink" style={{ color: "var(--ink-dim)" }}>_</span>
                 </p>
               ) : (
                 <ul className="space-y-2">
@@ -223,7 +223,7 @@ export function RunningView({ state }: { state: ForgeRunState }) {
                               ? "var(--abort)"
                               : line.status === "complete"
                                 ? "var(--go)"
-                                : "var(--xai-orange)",
+                                : "var(--signal)",
                         }}
                       >
                         {line.status === "complete" ? "✓" : "›"}

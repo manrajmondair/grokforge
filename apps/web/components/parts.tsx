@@ -7,7 +7,7 @@ export type Verdict = ValidationReport["verdict"];
 
 export const VERDICT_COLOR: Record<Verdict, string> = {
   build: "var(--go)",
-  risky: "var(--xai-orange)",
+  risky: "var(--hold)",
   skip: "var(--abort)",
 };
 
@@ -30,9 +30,9 @@ export function SectionHeading({
         <span
           className="mono flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold"
           style={{
-            background: "var(--xai-orange-wash)",
-            color: "var(--xai-orange)",
-            border: "1px solid rgba(255,107,53,0.15)",
+            background: "var(--panel)",
+            color: "var(--ink-dim)",
+            border: "1px solid var(--seam)",
           }}
         >
           {code}
@@ -40,7 +40,7 @@ export function SectionHeading({
       ) : (
         <span
           className="h-1.5 w-1.5 rounded-full"
-          style={{ background: "var(--xai-orange)" }}
+          style={{ background: "var(--ink)" }}
         />
       )}
       <span className="label">{children}</span>
@@ -55,9 +55,9 @@ export function PostCard({ post, compact }: { post: XPost; compact?: boolean }) 
       <span
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
         style={{
-          background: "var(--xai-orange-wash)",
-          border: "1px solid rgba(255,107,53,0.15)",
-          color: "var(--xai-orange)",
+          background: "var(--panel)",
+          border: "1px solid var(--seam)",
+          color: "var(--ink-dim)",
         }}
       >
         {initialsOf(post.authorName)}
@@ -201,7 +201,7 @@ export function MeterRow({
 export function SignalCard({ signal }: { signal: DemandSignal }) {
   const { post } = signal;
   return (
-    <article className="panel-xai anim-rise p-5">
+    <article className="panel anim-rise p-5">
       <div className="flex items-baseline justify-between gap-3">
         <span className="truncate text-[14px] font-semibold" style={{ color: "var(--ink-dim)" }}>
           @{post.authorUsername}
@@ -219,7 +219,7 @@ export function SignalCard({ signal }: { signal: DemandSignal }) {
       {signal.relevance ? (
         <p
           className="mt-3 border-l-2 pl-3 text-[13px] leading-relaxed"
-          style={{ borderColor: "var(--xai-orange)", color: "var(--ink-dim)" }}
+          style={{ borderColor: "var(--seam)", color: "var(--ink-dim)" }}
         >
           {signal.relevance}
         </p>

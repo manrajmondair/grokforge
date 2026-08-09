@@ -2,7 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Universal Sans — licensed faces served from /fonts (kept out of the repo). */
+/*
+ * xAI Typography — the exact typefaces used on x.ai:
+ *   UniversalSans      — body text (400, 550)
+ *   UniversalSansDisplay — headlines (400, 550)
+ *   GeistMono           — code / data
+ */
 @font-face {
   font-family: universalSans;
   src: url("/fonts/us-text-400.woff2") format("woff2");
@@ -29,48 +34,31 @@
 }
 
 /*
- * xAI palette — sourced from grok.com design tokens and x.ai brand guidelines.
+ * xAI palette — black & white dominant, orange as a quiet accent.
  *
  * Primary text:   #FCFCFC
  * Secondary text: #9E9E9E
- * Orange accent:  #FF6B35  (promotion, status, high-value highlight)
- * Blue accent:    #2196F3  (Dodger Blue — links, interactive)
- * Background:     #000000  (pure black)
- * Panel:          #0A0A0A / #111111
+ * Background:     #000000
+ * Orange accent:  #FF6B35 — status dots, active indicators, one CTA only
  */
 
 :root {
-  /* ---- grounds ---- */
   --void: #000000;
   --panel: #0a0a0a;
   --panel-lit: #111111;
-  --panel-raised: #141414;
-  /* ---- borders ---- */
   --seam: rgba(255, 255, 255, 0.06);
   --seam-lit: rgba(255, 255, 255, 0.12);
   --line: #1a1a1a;
-  /* ---- typography ---- */
   --ink: #fcfcfc;
   --ink-dim: #9e9e9e;
   --ink-faint: rgba(255, 255, 255, 0.4);
   --ink-whisper: rgba(255, 255, 255, 0.2);
-  /* ---- accent — the xAI orange ---- */
-  --xai-orange: #ff6b35;
-  --xai-orange-dim: rgba(255, 107, 53, 0.6);
-  --xai-orange-wash: rgba(255, 107, 53, 0.08);
-  --xai-orange-glow: rgba(255, 107, 53, 0.15);
-  /* ---- secondary accent — Dodger Blue ---- */
-  --xai-blue: #2196f3;
-  --xai-blue-dim: rgba(33, 150, 243, 0.6);
-  --xai-blue-wash: rgba(33, 150, 243, 0.08);
-  /* ---- signals ---- */
   --signal: #ffffff;
   --signal-soft: rgba(255, 255, 255, 0.12);
-  --go: #00e87b;
-  --hold: #ff6b35;
-  --abort: #ff3b3b;
-  /* ---- grid ---- */
-  --grid-line: rgba(255, 255, 255, 0.025);
+  --go: #4ade80;
+  --hold: #fbbf24;
+  --abort: #f87171;
+  --xai-orange: #ff6b35;
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -88,46 +76,8 @@ body {
 }
 
 ::selection {
-  background: var(--xai-orange);
-  color: #000;
-}
-
-/* ---- xAI grid background ---- */
-.xai-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Top radial wash — subtle orange */
-.xai-radial {
-  background-image: radial-gradient(
-    ellipse 70% 40% at 50% -5%,
-    rgba(255, 107, 53, 0.06),
-    transparent 60%
-  );
-}
-
-/* ---- xAI glow effects ---- */
-.xai-glow {
-  box-shadow:
-    0 0 40px rgba(255, 107, 53, 0.08),
-    0 0 80px rgba(255, 107, 53, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.xai-glow-blue {
-  box-shadow:
-    0 0 30px rgba(33, 150, 243, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.xai-border-glow {
-  border: 1px solid rgba(255, 107, 53, 0.12);
-  box-shadow:
-    0 0 20px rgba(255, 107, 53, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  background: #ffffff;
+  color: #000000;
 }
 
 @layer components {
@@ -138,18 +88,15 @@ body {
 
   .display {
     font-family: universalSansDisplay, var(--font-sans), -apple-system, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 550;
+    letter-spacing: -0.025em;
   }
 
   .label {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 550;
     line-height: 1.4;
-    color: var(--ink-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    color: var(--ink-faint);
   }
 
   .panel {
@@ -158,48 +105,18 @@ body {
     border-radius: 16px;
   }
 
-  .panel-xai {
-    background: linear-gradient(160deg, var(--panel) 0%, rgba(255, 107, 53, 0.02) 100%);
-    border: 1px solid rgba(255, 107, 53, 0.08);
-    border-radius: 16px;
-  }
-
   .rule {
     height: 1px;
     background: linear-gradient(
       90deg,
-      rgba(255, 107, 53, 0.4),
-      var(--seam) 50%,
+      var(--seam-lit),
+      var(--seam) 40%,
       transparent
     );
   }
 
   .hairline-top {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-
-  .xai-divider {
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 107, 53, 0.25) 20%,
-      rgba(255, 107, 53, 0.5) 50%,
-      rgba(255, 107, 53, 0.25) 80%,
-      transparent
-    );
-  }
-
-  /* Gradient text — xAI style */
-  .xai-text-gradient {
-    background: linear-gradient(135deg, #fcfcfc 0%, var(--xai-orange) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .xai-text-orange {
-    color: var(--xai-orange);
   }
 }
 
@@ -214,7 +131,7 @@ body {
 @keyframes forge-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -226,11 +143,11 @@ body {
   0%,
   100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 var(--xai-orange-glow);
+    box-shadow: 0 0 0 0 var(--signal-soft);
   }
   50% {
     opacity: 0.55;
-    box-shadow: 0 0 0 8px transparent;
+    box-shadow: 0 0 0 6px transparent;
   }
 }
 
@@ -254,17 +171,8 @@ body {
   }
 }
 
-@keyframes xai-glow-pulse {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(255, 107, 53, 0.08);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(255, 107, 53, 0.15), 0 0 80px rgba(255, 107, 53, 0.04);
-  }
-}
-
 .anim-rise {
-  animation: forge-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: forge-rise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .anim-pulse {
@@ -275,11 +183,7 @@ body {
   animation: forge-blink 1.1s steps(1, end) infinite;
 }
 
-.anim-glow {
-  animation: xai-glow-pulse 3s ease-in-out infinite;
-}
-
-/* Indeterminate progress bar — xAI orange sweep */
+/* Indeterminate progress bar */
 .sweep {
   position: relative;
   overflow: hidden;
@@ -290,7 +194,7 @@ body {
   position: absolute;
   inset: 0;
   width: 30%;
-  background: linear-gradient(90deg, transparent, var(--xai-orange), transparent);
+  background: linear-gradient(90deg, transparent, var(--signal), transparent);
   animation: forge-sweep 1.4s ease-in-out infinite;
 }
 
@@ -298,7 +202,6 @@ body {
   .anim-rise,
   .anim-pulse,
   .anim-blink,
-  .anim-glow,
   .sweep::after {
     animation: none !important;
   }
@@ -307,63 +210,19 @@ body {
 /* Scrollbars */
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 107, 53, 0.15) transparent;
+  scrollbar-color: var(--seam-lit) transparent;
 }
 
 .scroll-thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 107, 53, 0.15);
+  background: var(--seam-lit);
   border-radius: 99px;
 }
 
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
-}
-
-/* xAI button styles */
-.xai-btn-primary {
-  background: var(--xai-orange);
-  color: #000;
-  border: none;
-  border-radius: 9999px;
-  font-weight: 600;
-  transition: all 0.15s ease;
-  box-shadow: 0 0 20px rgba(255, 107, 53, 0.2);
-}
-
-.xai-btn-primary:hover {
-  box-shadow: 0 0 30px rgba(255, 107, 53, 0.35);
-  filter: brightness(1.1);
-}
-
-.xai-btn-secondary {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--seam-lit);
-  border-radius: 9999px;
-  font-weight: 500;
-  transition: all 0.15s ease;
-}
-
-.xai-btn-secondary:hover {
-  border-color: rgba(255, 107, 53, 0.3);
-  box-shadow: 0 0 20px rgba(255, 107, 53, 0.06);
-}
-
-/* xAI chip */
-.xai-chip {
-  background: var(--xai-orange-wash);
-  border: 1px solid rgba(255, 107, 53, 0.15);
-  border-radius: 9999px;
-  color: var(--xai-orange);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 12px;
 }

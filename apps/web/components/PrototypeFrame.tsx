@@ -61,7 +61,7 @@ export function PrototypeFrame({
         <div className="flex items-center gap-3">
           <span
             className="anim-pulse inline-block h-2 w-2 rounded-full"
-            style={{ background: "var(--xai-orange)" }}
+            style={{ background: "var(--hold)" }}
           />
           <span className="label">Live</span>
           <span className="mono text-[11px]" style={{ color: "var(--ink-dim)" }}>
@@ -84,8 +84,8 @@ export function PrototypeFrame({
                 onClick={() => setDevice(d)}
                 className="flex h-9 items-center px-4 text-[13px] font-medium transition-colors duration-150"
                 style={{
-                  background: device === d ? "var(--xai-orange-wash)" : "transparent",
-                  color: device === d ? "var(--xai-orange)" : "var(--ink-dim)",
+                  background: device === d ? "var(--seam)" : "transparent",
+                  color: device === d ? "var(--ink)" : "var(--ink-dim)",
                 }}
               >
                 {DEVICE_LABEL[d]}
@@ -95,14 +95,14 @@ export function PrototypeFrame({
           <button
             type="button"
             onClick={openFullScreen}
-            className="xai-btn-secondary inline-flex h-9 items-center px-4 text-[13px]"
+            className="rounded-full border font-medium transition-colors duration-150 hover:border-[color:var(--seam-lit)]" style={{ borderColor: "var(--line)", color: "var(--ink)" }} inline-flex h-9 items-center px-4 text-[13px]"
           >
             Full screen
           </button>
           <button
             type="button"
             onClick={download}
-            className="xai-btn-primary inline-flex h-9 items-center px-4 text-[13px]"
+            className="inline-flex items-center rounded-full font-medium transition-opacity duration-150 hover:opacity-85 inline-flex h-9 items-center px-4 text-[13px]"
           >
             Download HTML
           </button>
@@ -110,14 +110,14 @@ export function PrototypeFrame({
       </div>
 
       <div
-        className="panel-xai mt-4 overflow-hidden"
+        className="panel mt-4 overflow-hidden"
       >
         <div
           className="flex items-center gap-2 px-4 py-2.5"
-          style={{ borderBottom: "1px solid rgba(255,107,53,0.08)" }}
+          style={{ borderBottom: "1px solid var(--seam)" }}
         >
           <span className="h-2 w-2 rounded-full" style={{ background: "var(--abort)" }} />
-          <span className="h-2 w-2 rounded-full" style={{ background: "var(--xai-orange)" }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: "var(--seam-lit)" }} />
           <span className="h-2 w-2 rounded-full" style={{ background: "var(--go)" }} />
           <span className="mono ml-3 truncate text-[10px] uppercase tracking-[0.06em]" style={{ color: "var(--ink-dim)" }}>
             {title}
